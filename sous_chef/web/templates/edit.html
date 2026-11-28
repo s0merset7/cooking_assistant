@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block body %}
+{% macro picker(key, label) %}
+<div><label>{{ label }}</label>
+<details class="dd"><summary data-empty="Select…">{{ sel[key]|join(', ') or 'Select…' }}</summary>
+<div class="menu">{% for o in opts[key] %}<label><input type="checkbox" name="{{ key }}" value="{{ o }}" {{ 'checked' if o in sel[key] }}> {{ o }}</label>{% endfor %}</div></details>
+<input name="{{ key }}_new" placeholder="Add new (comma separated)"></div>
+{% endmacro %}
+<h1>{{ 'Edit' if r else 'New' }} recipe</h1>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form method="post" class="card" enctype="multipart/form-data">
+<label>Title</label><input name="title" value="{{ form.title }}" required>
+<div class="row"><div><label>Servings</label><input name="servings" value="{{ form.servings }}"></div>
+<div><label>Total minutes</label><input name="time" value="{{ form.time }}"></div>
+<div><label>Rating</label><select name="rating"><option value="">Not rated</option>{% for n in [1,2,3,4,5] %}<option value="{{ n }}" {{ 'selected' if form.rating|string == n|string }}>{{ '★'*n }}{{ '☆'*(5-n) }} ({{ n }})</option>{% endfor %}</select></div></div>
+<label>Source (a URL, or describe it: “Grandma”, “Joy of Cooking p.212”)</label><input name="source" value="{{ form.source }}">
+<div class="row">{{ picker('meal_types','Meal types') }}{{ picker('dish_types','Dish types') }}{{ picker('ethnicities','Ethnicity') }}</div>
+<label>Picture</label>
+{% if r and r.image_file %}<img class="thumb" src="/images/{{ r.image_file }}" alt=""><label style="font-weight:400"><input type="checkbox" name="remove_image" style="width:auto"> Remove current picture</label><div class="clear"></div>{% endif %}
+<input type="file" name="image" accept="image/*">
+<label>Ingredients (one per line; a line ending in “:” starts a group)</label><textarea name="ingredients">{{ form.ingredients }}</textarea>
+<label>Instructions (one step per line)</label><textarea name="instructions">{{ form.instructions }}</textarea>
+{% if not r %}<label>Notes</label><textarea name="notes" style="min-height:4rem">{{ form.notes }}</textarea>{% endif %}
+<p><button>Save</button> <a class="btn alt" href="{{ '/recipe/%d'|format(r.id) if r else '/' }}">Cancel</a></p></form>
+<script>
+document.querySelectorAll('.dd').forEach(function(d){d.addEventListener('change',function(){
+ var v=[].map.call(d.querySelectorAll('input:checked'),function(i){return i.value});
+ d.querySelector('summary').textContent=v.join(', ')||'Select…';});});
+</script>{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{{ r.title }}{% endblock %}{% block body %}
+<h1>{{ r.title }}</h1>
+{% if r.image_file %}<p><img class="hero" src="/images/{{ r.image_file }}" alt="{{ r.title }}"></p>{% endif %}
+<p class="mut">{% if r.rating %}{{ '★'*r.rating }}{{ '☆'*(5-r.rating) }}{% else %}Not rated{% endif %}
+{% if r.servings %} · Serves {{ r.servings }}{% endif %}{% if r.total_time_minutes %} · {{ r.total_time_minutes }} min{% endif %}
+{% if r.source_url %} · Source: <a href="{{ r.source_url }}" rel="noopener">{{ r.source_url|truncate(50) }}</a>{% elif r.source_text %} · Source: {{ r.source_text }}{% endif %}</p>
+<p>{% for t in r.tags %}<span class="tag">{{ t.kind|replace('_',' ') }}: {{ t.value }}</span>{% endfor %}</p>
+<p><a class="btn" href="/recipe/{{ r.id }}/edit">Edit</a> <a class="btn alt" href="/recipe/{{ r.id }}/card.pdf">Print card (PDF)</a>
+<form method="post" action="/recipe/{{ r.id }}/delete" style="display:inline" onsubmit="return confirm('Delete this recipe?')"><button class="alt">Delete</button></form></p>
+<div class="card"><h3>Ingredients</h3>{% set ns = namespace(g=None) %}<ul>{% for i in r.ingredients %}
+{% if i.group != ns.g %}{% set ns.g = i.group %}</ul>{% if i.group %}<h4>{{ i.group }}</h4>{% endif %}<ul>{% endif %}<li>{{ i.raw }}</li>{% endfor %}</ul></div>
+<div class="card"><h3>Instructions</h3>{% set ns2 = namespace(g=None) %}<ol>{% for i in r.instructions %}
+{% if i.group != ns2.g %}{% set ns2.g = i.group %}</ol>{% if i.group %}<h4>{{ i.group }}</h4>{% endif %}<ol start="{{ loop.index }}">{% endif %}<li>{{ i.text }}</li>{% endfor %}</ol></div>
+<div class="card"><h3>Notes</h3>{% for n in r.notes %}<div class="note"><p style="white-space:pre-wrap;margin:.2rem 0">{{ n.text }} <span class="mut">({{ n.created_at[:10] }})</span></p>
+<details><summary class="mut" style="cursor:pointer">Edit</summary>
+<form method="post" action="/recipe/{{ r.id }}/note/{{ n.id }}/edit"><textarea name="text" style="min-height:4rem" required>{{ n.text }}</textarea><br><br><button>Save note</button></form></details></div>{% else %}<p class="mut">No notes yet.</p>{% endfor %}
+<form method="post" action="/recipe/{{ r.id }}/note"><textarea name="text" style="min-height:4rem" placeholder="Add a note (e.g. 'used less salt, great')"></textarea><br><br><button>Add note</button></form></div>
+{% endblock %}

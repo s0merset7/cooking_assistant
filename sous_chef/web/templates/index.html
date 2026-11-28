@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+<form method="get" class="card"><div class="row">
+<input name="q" placeholder="Search title, ingredient, tag…" value="{{ f.q }}">
+<select name="dish_type"><option value="">Any dish type</option>{% for v in opts.dish_type %}<option {{ 'selected' if v==f.dish_type }}>{{ v }}</option>{% endfor %}</select>
+<select name="meal_type"><option value="">Any meal</option>{% for v in opts.meal_type %}<option {{ 'selected' if v==f.meal_type }}>{{ v }}</option>{% endfor %}</select>
+<select name="ethnicity"><option value="">Any cuisine</option>{% for v in opts.ethnicity %}<option {{ 'selected' if v==f.ethnicity }}>{{ v }}</option>{% endfor %}</select>
+<select name="min_rating"><option value="">Any rating</option>{% for n in [5,4,3,2,1] %}<option value="{{n}}" {{ 'selected' if f.min_rating==n|string }}>{{n}}+ stars</option>{% endfor %}</select>
+<select name="made"><option value="">Made or not</option><option value="yes" {{ 'selected' if f.made=='yes' }}>Made</option><option value="no" {{ 'selected' if f.made=='no' }}>Haven't made</option></select>
+<button>Filter</button></div></form>
+<p class="mut">{{ recipes|length }} recipe{{ '' if recipes|length==1 else 's' }}</p>
+{% for r in recipes %}<div class="card">{% if r.image_file %}<img class="thumb" loading="lazy" src="/images/{{ r.image_file }}" alt="">{% endif %}<a href="/recipe/{{ r.id }}"><strong>{{ r.title }}</strong></a>
+<span class="mut"> {% if r.rating %}{{ '★'*r.rating }}{{ '☆'*(5-r.rating) }}{% else %}not rated{% endif %}{% if r.total_time_minutes %} · {{ r.total_time_minutes }} min{% endif %}</span><br>
+{% for t in r.tags %}<span class="tag">{{ t.value }}</span>{% endfor %}<div class="clear"></div></div>
+{% else %}<p>No recipes match.</p>{% endfor %}{% endblock %}

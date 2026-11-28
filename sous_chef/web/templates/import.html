@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>Import from URL</h1>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form method="post" class="card"><label>Recipe page URL</label><input name="url" value="{{ url }}" required placeholder="https://…">
+<p><button>Import</button></p></form>{% endblock %}

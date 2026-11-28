@@ -47,7 +47,7 @@ The long-term goal: **a private, personalized JARVIS for the kitchen.**
 
 ## 🧱 Project Phases
 
-### **Phase 1 – Foundation: Recipe Data & Storage**
+### **Phase 1 – Foundation: Recipe Data & Storage** ✅ *Complete – see [Phase 1 guide](#-phase-1-guide) below*
 **Goal:** Build local infrastructure for recipe ingestion, tagging, and export.
 
 **Features:**
@@ -170,14 +170,113 @@ Voice Input  ─┐
 
 ---
 
+---
+
+## 📘 Phase 1 Guide
+
+Phase 1 is a local recipe library: import → store → browse/edit → print cookbook-style cards. Everything runs on your machine;
+the only network traffic is fetching recipe pages and their photos when *you* ask it to.
+
+### Quick start
+
+```bash
+python3 -m venv --system-site-packages .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python sous_chef_cli.py import-md Recipe_Collection   # load the Notion markdown export
+.venv/bin/python sous_chef_cli.py enrich                        # fill in missing steps/ingredients/photos from each recipe's link
+.venv/bin/python sous_chef_cli.py serve                         # open http://127.0.0.1:8000
+```
+
+Cards need WeasyPrint's system libraries (Pango); `pdftotext` (poppler-utils) is only used by the tests.
+
+### Command line
+
+| Command | What it does |
+|---|---|
+| `import-md <dir>` | Imports every `.md` file under `<dir>`. Safe to re-run (never duplicates). Writes `import_report.csv`. |
+| `enrich` | For recipes with a link but missing ingredients/steps/photo, scrapes the page and fills **only the gaps**. Writes `enrich_report.csv`. |
+| `fetch-images` | Downloads missing photos (recipe-schema image, else the page's `og:image`). |
+| `import-url <url>` | Adds one recipe from a web page (with its photo). |
+| `list [query]` / `show <id>` | Search and print recipes in the terminal. |
+| `card <id> [-o file.pdf]` | Writes the printable card. |
+| `serve [--port N] [--host H]` | Starts the web UI. |
+
+Global options (before the command): `--db sqlite:///recipes.db` and `--images images`.
+
+### Web UI
+
+- **Browse**: thumbnails, text search (title, ingredients, tags), filters for dish type, meal type, cuisine, minimum rating, made/not made.
+- **Recipe page**: photo, tags, rating, source, ingredients (with groups like "Sauce"), steps, dated notes log, *Print card (PDF)*.
+- **Add/Edit**: rating, meal type, dish type and ethnicity are dropdowns. The tag dropdowns are pre-filled from
+  `sous_chef/presets.py` plus everything already in your library, and each has an **Add new** box. **Source** accepts a URL *or* free text
+  ("Grandma", "Joy of Cooking p.212"). Upload, replace or remove the picture. One ingredient/step per line; a line ending in `:` starts a group.
+- **Import from URL** page, same as the CLI command.
+
+### Printable cards
+
+7 × 5 in landscape PDF, two sides.
+
+- **Front**: title and tags on top, photo on the left, ingredients on the right (plus rating, servings, time under the photo).
+- **Back**: instructions in the largest type that fits, your notes, 2 ruled lines for handwriting, and a source line. If the source is a link it
+  prints as the site name only ("https://www.foodandwine.com/…" → *Food and Wine*); free-text sources print as written.
+  Site names come from `sous_chef/sources.py` – add a line there for any site that prints oddly.
+- Type size is chosen by *measuring* the real layout, so nothing is clipped. Very long methods (about 2,000+ characters) continue onto an extra page
+  rather than shrinking to unreadable type; ingredient-heavy recipes get a smaller photo to make room.
+
+### Data model (`sous_chef/models.py`, SQLite)
+
+`recipes` (title, source_url, source_text, servings, total_time_minutes, rating 1–5 or NULL, made, image_file, image_url, source_file …) ·
+`ingredients` (position, **raw text as written**, best-effort quantity/unit/name, group) · `instructions` (position, text, group) ·
+`tags` (kind = meal_type | dish_type | ethnicity, value) · `notes` (timestamped log). Older databases are upgraded automatically on open.
+
+### How import works
+
+1. `parse_md.py` reads the Notion export: header fields (Best For, Dish Type, Dish Ethnicity, Rating, Servings, Total Time, Link), Notes,
+   Ingredients, Directions/Instructions/Method, sub-headings such as `SAUCE:`. "Havent Made" = unrated and not made.
+2. `importer.py` stores each file once (keyed by file path; duplicate URLs are skipped and reported). One bad file never stops the batch.
+3. `enrich` / `scraper.py` use `recipe-scrapers` (generic schema.org parsing for unsupported sites). Your own text is **never** overwritten.
+4. Imported text is cleaned of Markdown link syntax, `**` markers and invisible Unicode.
+
+### Known limitations
+
+- Some sites (EatingWell, AllRecipes, Food Network, …) answer scripts with **403**, and Instagram pages have no recipe data. The tool reports
+  these in `enrich_report.csv` instead of evading the block; add those recipes by hand (paste steps, upload a photo).
+- Instagram photos are reel thumbnails (may show a play button).
+- Ingredient quantity/unit parsing is best-effort; the raw text is always kept and is what the UI and cards show.
+- No users/auth: the web UI is for your own machine/LAN. Don't expose it to the internet.
+
+### Project layout
+
+```
+sous_chef/            application package (all logic; CLI and web are thin wrappers)
+  models.py service.py   schema + all database operations
+  parse_md.py importer.py ingredients.py   Markdown import
+  scraper.py images.py sources.py          web scraping, photos, source labels
+  cards.py               PDF cards      presets.py   dropdown suggestions
+  web/app.py web/templates/              FastAPI app + Jinja templates (card.html is the print layout)
+sous_chef_cli.py      command line
+tests/                pytest suite (run: .venv/bin/python -m pytest tests)
+Recipe_Collection/    your Notion markdown export (source data)
+recipes.db, images/   your library (git-ignored - back up!)
+archive/              original Notion zip exports (git-ignored)
+```
+
+### Testing
+
+`.venv/bin/python -m pytest tests` runs ~75 tests (≈20 s): parser, ingredient parsing, database/service rules, search (incl. wildcard safety),
+importer idempotency and failure isolation, scraping from saved HTML (no network), photo validation/storage, DB migration, every web route,
+and card rendering (page size, photo only on front, nothing clipped, long-method continuation). One test imports the **real** 79-file
+collection and checks specific recipes. Trial results at hand-off: 78 recipes imported; 34 of 57 link-only recipes filled in by scraping;
+49 photos; all 80 cards render with every ingredient and step present (76 two-page, 3 three-page, 1 four-page).
+
+---
+
 ## 🚀 Next Steps
-1. Finalize database schema (Phase 1).
-2. Implement basic recipe scraper and CLI interface.
-3. Create FastAPI backend + simple recipe browser UI.
-4. Begin designing the MCP interpreter prototype for text commands.
-5. Plan voice pipeline integration.
+1. **Phase 2** – text assistant: natural-language commands ("add 1 tsp more salt to the spaghetti recipe") routed to `sous_chef/service.py`,
+   which already exposes every operation the assistant will need (search, update, add note…).
+2. Fill the remaining 23 recipes that sites blocked (paste steps / upload photos from the web UI).
+3. Phase 3+ voice pipeline per the roadmap above.
 
 ---
 
 *This roadmap is a living document and will evolve as features are tested and refined.*
-```

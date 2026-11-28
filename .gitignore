@@ -1,1 +1,14 @@
-testing
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# your data - back these up separately
+recipes.db
+images/
+archive/
+import_report.csv
+enrich_report.csv
+
+# old experiments, safe to delete: rm -r testing
+testing/

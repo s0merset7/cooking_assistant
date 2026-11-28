@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+jinja2
+python-multipart
+sqlalchemy>=2.0
+recipe-scrapers
+requests
+weasyprint
+pytest
+httpx
