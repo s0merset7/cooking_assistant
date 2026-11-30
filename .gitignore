@@ -12,3 +12,9 @@ enrich_report.csv
 
 # old experiments, safe to delete: rm -r testing
 testing/
+
+# my working files
+.scratch/
+knowledge.db
+flavor.db
+chefs_cache.db

@@ -1,0 +1,26 @@
+{
+  "_comment": "Your go-to chefs, asked BEFORE any general web search. 'sitemap' = the site publishes one and allows it, so pages are matched locally (nothing is copied). Without 'sitemap' the assistant only offers a link for you to click. Edit freely; {q} in search_url is replaced by your question's keywords.",
+  "sources": [
+    {"key": "lagerstrom", "name": "Brian Lagerstrom", "home": "https://brianlagerstrom.com/",
+     "blurb": "flavorful, home-cook friendly recipes",
+     "sitemap": "https://brianlagerstrom.com/sitemap.xml", "search_url": "https://brianlagerstrom.com/?s={q}"},
+    {"key": "cookingguy", "name": "The Cooking Guy (Sam)", "home": "https://www.thecookingguy.com/",
+     "blurb": "easy but very good meals",
+     "sitemap": "https://www.thecookingguy.com/sitemap.xml", "search_url": null},
+    {"key": "fallow", "name": "Fallow Chefs", "home": "https://fallowchefs.substack.com/",
+     "blurb": "technique, knowledge transfer and skill building",
+     "search_url": "https://fallowchefs.substack.com/archive?search={q}"},
+    {"key": "weissman", "name": "Joshua Weissman", "home": "https://www.joshuaweissman.com/",
+     "blurb": "from-scratch versions and project cooking",
+     "search_url": null},
+    {"key": "tiedemann", "name": "Olivia Tiedemann", "home": "https://linktr.ee/oliviatied",
+     "blurb": "social media recipes and ideas",
+     "search_url": null},
+    {"key": "mpw", "name": "Marco Pierre White", "home": "https://www.youtube.com/@BBCCooking",
+     "blurb": "classic technique and fundamentals (BBC Cooking on YouTube)",
+     "search_url": "https://www.youtube.com/results?search_query=Marco+Pierre+White+{q}"},
+    {"key": "byatt", "name": "Adam Byatt", "home": "https://www.google.com/search?q=Adam+Byatt+recipes",
+     "blurb": "refined, restaurant-level cooking",
+     "search_url": "https://www.google.com/search?q=Adam+Byatt+{q}"}
+  ]
+}

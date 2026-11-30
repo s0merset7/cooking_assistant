@@ -6,10 +6,16 @@ from pathlib import Path
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from fastapi.templating import Jinja2Templates
 
 from .. import cards, images, service
 from ..presets import PRESETS
+from ..assistant.engine import Assistant
+from ..assistant.chefs import ChefIndex
+from ..assistant.flavor import FlavorBase
+from ..assistant.knowledge import KnowledgeBase
+from ..assistant.llm import make_backend
 from ..models import make_session_factory
 from ..scraper import ScrapeError, import_url
 
@@ -74,7 +80,9 @@ def recipe_fields(d: dict) -> dict:
                 ingredients=lines_to_items(d["ingredients"]), instructions=lines_to_items(d["instructions"]))
 
 
-def create_app(db_url: str | None = None, images_dir: str | Path | None = None) -> FastAPI:
+def create_app(db_url: str | None = None, images_dir: str | Path | None = None, backend=None,
+               knowledge_db: str | Path | None = None, flavor_db: str | Path | None = None,
+               chefs: ChefIndex | None = None, refresh_chefs: bool = False) -> FastAPI:
     Session = make_session_factory(db_url or os.environ.get("SOUS_CHEF_DB", "sqlite:///recipes.db"))
     img_dir = Path(images_dir or os.environ.get("SOUS_CHEF_IMAGES", "images"))
     img_dir.mkdir(parents=True, exist_ok=True)
@@ -107,6 +115,54 @@ def create_app(db_url: str | None = None, images_dir: str | Path | None = None) 
         form = form or {}
         sel = {k: [service._norm(v) for v in form.get(k, [])] for k, _ in TAG_FIELDS}
         return dict(r=r, form=form, opts=edit_options(s, sel), sel=sel)
+
+    kb_path = Path(knowledge_db or os.environ.get("SOUS_CHEF_KNOWLEDGE_DB", "knowledge.db"))
+    sibling = kb_path.parent if knowledge_db else Path(".")          # tests pass a temp knowledge db: keep everything beside it
+    flavor = FlavorBase(flavor_db or os.environ.get("SOUS_CHEF_FLAVOR_DB") or sibling / "flavor.db")
+    if chefs is None:
+        chefs = ChefIndex(sibling / "chefs_cache.db")
+    if refresh_chefs and os.environ.get("SOUS_CHEF_CHEFS", "on") != "off":
+        import threading                                                # weekly sitemap refresh, never blocks the page
+        threading.Thread(target=lambda: chefs.refresh() if chefs.stale() else None, daemon=True).start()
+    assistant = Assistant(Session, backend or make_backend(), KnowledgeBase(kb_path), flavor=flavor, chefs=chefs,
+                          searxng=os.environ.get("SOUS_CHEF_SEARXNG_URL"))
+
+    @app.get("/chat", response_class=HTMLResponse)
+    def chat_page(request: Request, recipe: int | None = None, q: str = ""):
+        return render(request, "chat.html", recipe_id=recipe, q=q[:500], model=assistant.backend.name)
+
+    async def _chat_json(request: Request) -> dict:
+        try:
+            data = await request.json()
+        except ValueError:
+            raise HTTPException(400, "Expected JSON")
+        if not isinstance(data, dict):
+            raise HTTPException(400, "Expected a JSON object")
+        return data
+
+    def _ids(data):
+        sid, rid = data.get("session_id"), data.get("recipe_id")
+        return (sid if isinstance(sid, int) else None), (rid if isinstance(rid, int) else None)
+
+    @app.post("/chat/message")
+    async def chat_message(request: Request):
+        data = await _chat_json(request)
+        text = data.get("text")
+        if not isinstance(text, str) or len(text) > 2000:
+            raise HTTPException(400, "text must be a string of at most 2000 characters")
+        sid, rid = _ids(data)
+        reply = await run_in_threadpool(assistant.handle, sid, text, rid)
+        return reply.as_dict()
+
+    for _name, _fn in (("confirm", assistant.confirm), ("cancel", assistant.cancel), ("undo", assistant.undo)):
+        def _make(fn):
+            async def endpoint(request: Request):
+                sid, _ = _ids(await _chat_json(request))
+                if sid is None:
+                    raise HTTPException(400, "session_id required")
+                return (await run_in_threadpool(fn, sid)).as_dict()
+            return endpoint
+        app.post(f"/chat/{_name}")(_make(_fn))
 
     @app.get("/", response_class=HTMLResponse)
     def index(request: Request, q: str = "", dish_type: str = "", meal_type: str = "", ethnicity: str = "",
@@ -255,5 +311,5 @@ app = None
 def get_app() -> FastAPI:
     global app
     if app is None:
-        app = create_app()
+        app = create_app(refresh_chefs=True)
     return app

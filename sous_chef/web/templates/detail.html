@@ -7,6 +7,7 @@
 <p>{% for t in r.tags %}<span class="tag">{{ t.kind|replace('_',' ') }}: {{ t.value }}</span>{% endfor %}</p>
 <p><a class="btn" href="/recipe/{{ r.id }}/edit">Edit</a> <a class="btn alt" href="/recipe/{{ r.id }}/card.pdf">Print card (PDF)</a>
 <form method="post" action="/recipe/{{ r.id }}/delete" style="display:inline" onsubmit="return confirm('Delete this recipe?')"><button class="alt">Delete</button></form></p>
+<form method="get" action="/chat" class="card"><input type="hidden" name="recipe" value="{{ r.id }}"><div class="row"><input name="q" placeholder="Ask about this recipe… (substitute, scale, change an amount, cook with me)"><button style="flex:none">Ask</button></div></form>
 <div class="card"><h3>Ingredients</h3>{% set ns = namespace(g=None) %}<ul>{% for i in r.ingredients %}
 {% if i.group != ns.g %}{% set ns.g = i.group %}</ul>{% if i.group %}<h4>{{ i.group }}</h4>{% endif %}<ul>{% endif %}<li>{{ i.raw }}</li>{% endfor %}</ul></div>
 <div class="card"><h3>Instructions</h3>{% set ns2 = namespace(g=None) %}<ol>{% for i in r.instructions %}

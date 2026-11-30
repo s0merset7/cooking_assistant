@@ -163,3 +163,51 @@ def test_edit_note_in_web(client):
     other = make(client, title="Other")
     assert client.post(f"/recipe/{other}/note/{nid}/edit", data={"text": "x"}).status_code == 404
     assert "double" in client.get(f"/recipe/{rid}").text
+
+
+# ---------------------------------------------------------------- chat endpoints (scripted model)
+def chat_client(tmp_path, script):
+    from fastapi.testclient import TestClient
+    from sous_chef.assistant.llm import FakeBackend
+    from sous_chef.web.app import create_app
+    app = create_app(f"sqlite:///{tmp_path/'c.db'}", tmp_path / "img", backend=FakeBackend(script),
+                     knowledge_db=tmp_path / "k.db")
+    return TestClient(app, follow_redirects=False)
+
+
+def test_chat_endpoints_edit_confirm_undo(tmp_path):
+    from sous_chef.assistant.llm import ToolCall
+    c = chat_client(tmp_path, [ToolCall("edit_recipe", {"recipe": "chili", "action": "set_rating", "value": "2"})])
+    rid = make(c)
+    assert "Ask about this recipe" in c.get(f"/recipe/{rid}").text and "/chat" in c.get("/").text
+    page = c.get(f"/chat?recipe={rid}&q=<script>x</script>").text
+    assert "<script>x</script>" not in page.replace('"\\u003cscript\\u003ex\\u003c/script\\u003e"', "")   # q is JSON-escaped, not raw HTML
+    r = c.post("/chat/message", json={"text": "rate chili 2", "recipe_id": rid}).json()
+    assert r["pending"]["diff"] == [["-", "4 stars"], ["+", "2 stars"]] and r["session_id"]
+    sid = r["session_id"]
+    assert "4 stars" in c.get(f"/recipe/{rid}/edit").text or "★★★★☆" in c.get(f"/recipe/{rid}").text   # unchanged
+    assert "Done" in c.post("/chat/confirm", json={"session_id": sid}).json()["text"]
+    assert "★★☆☆☆" in c.get(f"/recipe/{rid}").text
+    assert "Undone" in c.post("/chat/undo", json={"session_id": sid}).json()["text"]
+    assert "★★★★☆" in c.get(f"/recipe/{rid}").text
+
+
+def test_chat_endpoint_validation_and_errors(tmp_path):
+    from sous_chef.assistant.llm import LLMError
+    c = chat_client(tmp_path, [LLMError("Ollama isn't running.")])
+    assert c.post("/chat/message", content=b"not json").status_code == 400
+    assert c.post("/chat/message", json=[1, 2]).status_code == 400
+    assert c.post("/chat/message", json={"text": 5}).status_code == 400
+    assert c.post("/chat/message", json={"text": "x" * 2001}).status_code == 400
+    assert c.post("/chat/confirm", json={}).status_code == 400
+    r = c.post("/chat/message", json={"text": "find soup"})
+    assert r.status_code == 200 and r.json()["error"] and "Ollama" in r.json()["text"]
+
+
+def test_chat_cook_mode_over_http(tmp_path):
+    c = chat_client(tmp_path, [])
+    make(c)
+    r = c.post("/chat/message", json={"text": "cook chili"}).json()
+    assert r["mode"] == "cooking" and "Step 1 of 2" in r["text"]
+    r2 = c.post("/chat/message", json={"session_id": r["session_id"], "text": "next"}).json()
+    assert "Step 2 of 2" in r2["text"]

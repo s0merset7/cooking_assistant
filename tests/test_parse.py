@@ -76,3 +76,23 @@ def test_ingredient_parsing():
     assert parse_ingredient("2tbsp flour") == (2.0, "tbsp", "flour")
     assert parse_ingredient("3-4 cloves garlic") == (3.0, "clove", "garlic")
     assert parse_ingredient("") == (None, None, "")
+
+
+def test_example_files_in_readme_import_cleanly(s):
+    """The files in examples/ are what the README documents: they must import exactly as described."""
+    from pathlib import Path
+    from sous_chef import service
+    from sous_chef.importer import import_directory
+    ex = Path(__file__).resolve().parent.parent / "examples"
+    res = {Path(r.file).name: r for r in import_directory(s, ex)}
+    assert {r.status for r in res.values()} == {"imported"}
+    full = service.search(s, "fried rice")[0]
+    assert (full.rating, full.servings, full.total_time_minutes) == (4, "4", 30)
+    assert full.tag_values("meal_type") == ["Dinner", "Lunch"] and full.tag_values("ethnicity") == ["Asian"]
+    assert len(full.ingredients) == 9 and {i.group for i in full.ingredients} == {None, "Sauce"}
+    assert len(full.instructions) == 4 and full.source_url == "https://example.com/chicken-fried-rice"
+    assert full.notes[0].text.startswith("Day-old rice")
+    mini = service.search(s, "toast")[0]
+    assert len(mini.ingredients) == 2 and len(mini.instructions) == 2 and mini.rating is None
+    link = service.search(s, "found online")[0]
+    assert link.source_url and not link.made and link.tag_values("dish_type") == ["Pasta"]

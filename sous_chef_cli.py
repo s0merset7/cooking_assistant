@@ -10,6 +10,39 @@ from sous_chef.models import make_session_factory
 from sous_chef.scraper import ScrapeError, import_url
 
 
+def chat_repl(Session, model=None) -> int:
+    """Terminal chat using the same engine as the web UI."""
+    from sous_chef.assistant.engine import Assistant
+    from sous_chef.assistant.knowledge import KnowledgeBase
+    from sous_chef.assistant.llm import OllamaBackend
+    from sous_chef.assistant.chefs import ChefIndex
+    from sous_chef.assistant.flavor import FlavorBase
+    import os
+    bot = Assistant(Session, OllamaBackend(model), KnowledgeBase("knowledge.db"), flavor=FlavorBase("flavor.db"),
+                    chefs=ChefIndex("chefs_cache.db"), searxng=os.environ.get("SOUS_CHEF_SEARXNG_URL"))
+    print(f"Sous-Chef chat ({bot.backend.name}). Type 'quit' to leave.")
+    sid = None
+    while True:
+        try:
+            text = input("\nyou> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+        if text.lower() in ("quit", "exit", "q"):
+            return 0
+        r = bot.handle(sid, text)
+        sid = r.session_id
+        print(f"\nchef> {r.text}")
+        for r_ in r.recipes:
+            print(f"      [{r_['id']}] {r_['title']}")
+        if r.pending:
+            for sign, line in r.pending["diff"]:
+                print(f"      {sign} {line}")
+            print("      (type 'yes' to apply or 'no' to cancel)")
+        for t in r.timers:
+            print(f"      ⏱ {t['label']} ({t['seconds']}s)")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="sous-chef")
     ap.add_argument("--db", default="sqlite:///recipes.db")
@@ -22,6 +55,10 @@ def main(argv=None) -> int:
     p = sub.add_parser("list"); p.add_argument("query", nargs="?", default="")
     p = sub.add_parser("show"); p.add_argument("id", type=int)
     p = sub.add_parser("card"); p.add_argument("id", type=int); p.add_argument("-o", "--out")
+    p = sub.add_parser("chat"); p.add_argument("--model", help="Ollama model (default llama3.2:3b)")
+    p = sub.add_parser("index-knowledge"); p.add_argument("dir", help="folder of .md/.txt research documents")
+    sub.add_parser("build-flavor", help="download the public FlavorGraph data once and build flavor.db")
+    p = sub.add_parser("refresh-chefs", help="update the cached page lists of your favorite chefs' sites"); p.add_argument("--force", action="store_true")
     p = sub.add_parser("serve"); p.add_argument("--port", type=int, default=8000); p.add_argument("--host", default="127.0.0.1")
     a = ap.parse_args(argv)
     Session = make_session_factory(a.db)
@@ -69,6 +106,21 @@ def main(argv=None) -> int:
                 print("not found", file=sys.stderr); return 1
             out = a.out or f"recipe-{r.id}.pdf"
             Path(out).write_bytes(cards.card_pdf(r, Path(a.images))); print(f"wrote {out}")
+        elif a.cmd == "chat":
+            return chat_repl(Session, a.model)
+        elif a.cmd == "index-knowledge":
+            from sous_chef.assistant.knowledge import KnowledgeBase
+            n = KnowledgeBase("knowledge.db").index_directory(Path(a.dir))
+            print(f"indexed {n} passages into knowledge.db")
+        elif a.cmd == "build-flavor":
+            from sous_chef.assistant.flavor import FlavorBase, download_sources
+            files = download_sources(Path(".scratch") / "flavorgraph")
+            n = FlavorBase("flavor.db").build(files["nodes"], files["edges"], files["cate"])
+            print(f"built flavor.db with {n} ingredient pairs (source files kept in .scratch/flavorgraph)")
+        elif a.cmd == "refresh-chefs":
+            from sous_chef.assistant.chefs import ChefIndex
+            for key, n in ChefIndex("chefs_cache.db").refresh(force=a.force).items():
+                print(f"{key}: " + (f"{n} pages" if n >= 0 else "skipped (robots.txt disallows)" if n == -1 else "could not reach the site, kept the old copy"))
         elif a.cmd == "serve":
             import os, uvicorn
             os.environ["SOUS_CHEF_DB"] = a.db

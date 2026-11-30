@@ -88,6 +88,51 @@ class Note(Base):
     recipe: Mapped[Recipe] = relationship(back_populates="notes")
 
 
+class ChatSession(Base):
+    __tablename__ = "chat_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[str] = mapped_column(String, default=_now)
+    current_recipe_id: Mapped[int | None] = mapped_column(ForeignKey("recipes.id", ondelete="SET NULL"))
+    mode: Mapped[str] = mapped_column(String, default="chat")          # chat | cooking
+    cook_step: Mapped[int] = mapped_column(Integer, default=0)
+    context: Mapped[str | None] = mapped_column(Text)                  # dialog.Focus as JSON: what we're talking about
+    messages: Mapped[list[ChatMessage]] = relationship(
+        back_populates="session", cascade="all, delete-orphan", order_by="ChatMessage.id")
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("chat_sessions.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String)                          # user | assistant
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(String, default=_now)
+    session: Mapped[ChatSession] = relationship(back_populates="messages")
+
+
+class PendingAction(Base):
+    """A proposed change waiting for the user's yes/no. Only confirmed actions ever touch recipes."""
+    __tablename__ = "pending_actions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("chat_sessions.id", ondelete="CASCADE"), index=True)
+    recipe_id: Mapped[int] = mapped_column(ForeignKey("recipes.id", ondelete="CASCADE"))
+    payload: Mapped[str] = mapped_column(Text)                         # JSON edit operation
+    summary: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String, default="pending")     # pending | applied | cancelled
+    created_at: Mapped[str] = mapped_column(String, default=_now)
+
+
+class RecipeRevision(Base):
+    """Snapshot of a recipe taken *before* an assistant edit; restoring it is 'undo'."""
+    __tablename__ = "recipe_revisions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    recipe_id: Mapped[int] = mapped_column(ForeignKey("recipes.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[str] = mapped_column(String, default=_now)
+    reason: Mapped[str] = mapped_column(Text)
+    snapshot: Mapped[str] = mapped_column(Text)                        # JSON
+    undone: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 def make_session_factory(url: str = "sqlite:///recipes.db"):
     engine = create_engine(url)
     if url.startswith("sqlite"):
@@ -102,8 +147,12 @@ def make_session_factory(url: str = "sqlite:///recipes.db"):
 def _migrate(engine) -> None:
     """Add columns introduced after a database was first created (create_all never alters tables)."""
     from sqlalchemy import inspect, text
-    have = {c["name"] for c in inspect(engine).get_columns("recipes")}
+    insp = inspect(engine)
+    have = {c["name"] for c in insp.get_columns("recipes")}
     with engine.begin() as conn:
         for col in ("source_text", "image_file"):
             if col not in have:
                 conn.execute(text(f"ALTER TABLE recipes ADD COLUMN {col} VARCHAR"))
+        if "chat_sessions" in insp.get_table_names():
+            if "context" not in {c["name"] for c in insp.get_columns("chat_sessions")}:
+                conn.execute(text("ALTER TABLE chat_sessions ADD COLUMN context TEXT"))

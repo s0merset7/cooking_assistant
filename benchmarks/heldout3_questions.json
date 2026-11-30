@@ -1,0 +1,231 @@
+[
+ {
+  "cat": "search",
+  "say": "got any recipes with beef",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Chili"
+  ],
+  "reply_not": [
+   "Cake"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "show my highest rated meals",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Carbonara"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "what can I make with lemons",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Lemon Cake"
+  ],
+  "reply_not": [
+   "Chili"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "I need a dessert that takes less than an hour",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Lemon Cake"
+  ],
+  "reply_not": [
+   "Carbonara"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "make the fried rice use 3 cups of rice",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+3 cups cooked rice"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "add some cumin to the chili",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "cumin"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "I'd call the lemon cake a 5 star recipe",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+5 stars"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "decrease the sugar in the lemon cake by a quarter cup",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+3/4 cup sugar"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "drop the lemons from the lemon cake",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "-2 lemons"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "the chili serves 8",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "servings: 8"
+  ]
+ },
+ {
+  "cat": "note",
+  "say": "note: the fried rice is better with day old rice",
+  "tool": "RULE",
+  "args": {},
+  "reply_has": [
+   "day old rice"
+  ]
+ },
+ {
+  "cat": "scale",
+  "say": "what are the carbonara amounts for 2 servings",
+  "tool": "scale_recipe",
+  "args": {},
+  "reply_has": [
+   "1/2 lb spaghetti"
+  ]
+ },
+ {
+  "cat": "scale",
+  "say": "I want double the lemon cake",
+  "tool": "scale_recipe",
+  "args": {},
+  "reply_has": [
+   "4 cups flour"
+  ]
+ },
+ {
+  "cat": "convert",
+  "say": "what is 8 ounces in grams",
+  "tool": "convert_units",
+  "args": {},
+  "reply_has": [
+   "226"
+  ]
+ },
+ {
+  "cat": "convert",
+  "say": "how many ml in 2 cups",
+  "tool": "convert_units",
+  "args": {},
+  "reply_has": [
+   "473"
+  ]
+ },
+ {
+  "cat": "substitute",
+  "say": "what can replace breadcrumbs",
+  "tool": "substitute",
+  "args": {},
+  "reply_has": [
+   "panko",
+   "crackers"
+  ]
+ },
+ {
+  "cat": "substitute",
+  "say": "I don't have any lemon juice",
+  "tool": "substitute",
+  "args": {},
+  "reply_has": [
+   "vinegar"
+  ]
+ },
+ {
+  "cat": "cook",
+  "say": "let's make the fried rice together",
+  "tool": "start_cooking",
+  "args": {},
+  "reply_has": [
+   "Step 1 of 2"
+  ]
+ },
+ {
+  "cat": "show",
+  "say": "what do I need for the lemon cake",
+  "tool": "show_recipe",
+  "args": {},
+  "reply_has": [
+   "2 lemons",
+   "flour"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "why is my cake dense",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "overmix",
+   "flour",
+   "baking",
+   "leaven",
+   "batter",
+   "air",
+   "measure",
+   "temperature",
+   "dense"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what is the danger zone for food temperature",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "40",
+   "140",
+   "bacteria",
+   "danger",
+   "fahrenheit",
+   "grow"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what does saut\u00e9 mean",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "fry",
+   "pan",
+   "oil",
+   "quick",
+   "fat",
+   "high heat",
+   "skillet",
+   "heat"
+  ]
+ }
+]

@@ -1,0 +1,246 @@
+[
+ {
+  "cat": "search",
+  "say": "I've got chicken thighs and peas, any ideas?",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Fried Rice"
+  ],
+  "reply_not": [
+   "Cake"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "something sweet for after dinner",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Lemon Cake"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "which recipes have I rated 4 stars or more",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Carbonara",
+   "Fried Rice"
+  ],
+  "reply_not": [
+   "Chili"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "what Asian food do I have",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Fried Rice"
+  ],
+  "reply_not": [
+   "Carbonara"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "put an extra egg in the fried rice",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+4 eggs"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "in the carbonara use 1 tbsp of salt instead",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+1 tbsp kosher salt"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "delete the peas from the fried rice",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "-1/2 cup peas"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "I'd rate the chili 4 stars",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+4 stars"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "mark the lemon cake as a dessert for brunch too",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "brunch"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "it takes 35 minutes total for the fried rice",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "35 min"
+  ]
+ },
+ {
+  "cat": "note",
+  "say": "remember for next time: the chili was too spicy",
+  "tool": "add_note",
+  "args": {},
+  "reply_has": [
+   "too spicy"
+  ]
+ },
+ {
+  "cat": "note",
+  "say": "write down that the lemon cake needed 5 more minutes",
+  "tool": "add_note",
+  "args": {},
+  "reply_has": [
+   "5 more minutes"
+  ]
+ },
+ {
+  "cat": "scale",
+  "say": "how much would I need of everything in the chili for 2 people",
+  "tool": "scale_recipe",
+  "args": {},
+  "reply_has": [
+   "1/2 lb ground beef"
+  ]
+ },
+ {
+  "cat": "scale",
+  "say": "cut the lemon cake in half",
+  "tool": "scale_recipe",
+  "args": {},
+  "reply_has": [
+   "1 cup flour"
+  ]
+ },
+ {
+  "cat": "convert",
+  "say": "how many cups is 16 tablespoons",
+  "tool": "convert_units",
+  "args": {},
+  "reply_has": [
+   "1 cup"
+  ]
+ },
+ {
+  "cat": "convert",
+  "say": "my oven says 180 celsius, what's that in fahrenheit",
+  "tool": "convert_units",
+  "args": {},
+  "reply_has": [
+   "356"
+  ]
+ },
+ {
+  "cat": "substitute",
+  "say": "no sour cream in the house, what else works",
+  "tool": "substitute",
+  "args": {},
+  "reply_has": [
+   "yogurt"
+  ]
+ },
+ {
+  "cat": "substitute",
+  "say": "can I swap honey for something",
+  "tool": "substitute",
+  "args": {},
+  "reply_has": [
+   "maple"
+  ]
+ },
+ {
+  "cat": "cook",
+  "say": "I'm ready to make the chili, guide me",
+  "tool": "start_cooking",
+  "args": {},
+  "reply_has": [
+   "Step 1 of 2"
+  ]
+ },
+ {
+  "cat": "show",
+  "say": "read me the lemon cake",
+  "tool": "show_recipe",
+  "args": {},
+  "reply_has": [
+   "2 lemons"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what is the maillard reaction",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "brown",
+   "sugar",
+   "amino",
+   "protein",
+   "heat",
+   "flavor"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "is it safe to eat pink pork",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "145",
+   "safe",
+   "temperature",
+   "thermometer",
+   "cooked"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what does fold in mean for baking",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "gentl",
+   "fold",
+   "mix",
+   "air",
+   "spatula",
+   "combine"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "how long can leftovers stay in the fridge",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "3",
+   "4",
+   "days",
+   "three",
+   "four"
+  ]
+ }
+]

@@ -1,0 +1,396 @@
+[
+ {
+  "cat": "search",
+  "say": "what can I make with chicken and rice",
+  "tool": "search_recipes",
+  "args": {
+   "ingredients": [
+    "chicken",
+    "rice"
+   ]
+  },
+  "reply_has": [
+   "Fried Rice"
+  ],
+  "reply_not": [
+   "Cake"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "any recipes that take under 30 minutes",
+  "tool": "search_recipes",
+  "args": {
+   "max_minutes": "30"
+  },
+  "reply_has": [
+   "Carbonara",
+   "Fried Rice"
+  ],
+  "reply_not": [
+   "Chili",
+   "Lemon Cake"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "show me Italian dinners",
+  "tool": "search_recipes",
+  "args": {
+   "any": [
+    "italian"
+   ]
+  },
+  "reply_has": [
+   "Carbonara"
+  ],
+  "reply_not": [
+   "Chili"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "what are my best rated recipes",
+  "tool": "search_recipes",
+  "args": {}
+ },
+ {
+  "cat": "search",
+  "say": "I have eggs and spaghetti, what can I cook",
+  "tool": "search_recipes",
+  "args": {
+   "ingredients": [
+    "eggs",
+    "spaghetti"
+   ]
+  },
+  "reply_has": [
+   "Carbonara"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "find me a dessert",
+  "tool": "search_recipes",
+  "args": {
+   "any": [
+    "dessert",
+    "cake"
+   ]
+  },
+  "reply_has": [
+   "Lemon Cake"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "add 1 tsp more salt to the carbonara",
+  "tool": "edit_recipe",
+  "args": {
+   "action": "adjust_amount",
+   "ingredient": "salt",
+   "amount": "1"
+  },
+  "reply_has": [
+   "-1 tsp kosher salt",
+   "+2 tsp kosher salt"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "use only 2 eggs in the carbonara instead of 3",
+  "tool": "edit_recipe",
+  "args": {
+   "any_action": [
+    "adjust_amount",
+    "set_ingredient"
+   ],
+   "ingredient": "egg"
+  },
+  "reply_has": [
+   "-3 eggs",
+   "+2 eggs"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "remove the garlic from the carbonara",
+  "tool": "edit_recipe",
+  "args": {
+   "action": "remove_ingredient",
+   "ingredient": "garlic"
+  },
+  "reply_has": [
+   "-3 cloves garlic"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "give the fried rice 5 stars",
+  "tool": "edit_recipe",
+  "args": {
+   "action": "set_rating",
+   "value": "5"
+  },
+  "reply_has": [
+   "+5 stars"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "add 1 tsp paprika to the chili",
+  "tool": "edit_recipe",
+  "args": {
+   "action": "add_ingredient",
+   "text": "paprika"
+  },
+  "reply_has": [
+   "+1 tsp paprika"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "set the chili to serve 6",
+  "tool": "edit_recipe",
+  "args": {
+   "action": "set_servings",
+   "value": "6"
+  },
+  "reply_has": [
+   "servings: 6"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "change step 2 of the carbonara to whisk the eggs with the cheese",
+  "tool": "edit_recipe",
+  "args": {
+   "action": "replace_step",
+   "step": "2"
+  }
+ },
+ {
+  "cat": "edit",
+  "say": "reduce the rice in the fried rice by half a cup",
+  "tool": "edit_recipe",
+  "args": {
+   "action": "adjust_amount",
+   "ingredient": "rice",
+   "direction": "subtract"
+  },
+  "reply_has": [
+   "-2 cups cooked rice",
+   "+1 1/2 cups cooked rice"
+  ]
+ },
+ {
+  "cat": "note",
+  "say": "note on the chili: needed more cumin",
+  "tool": "RULE",
+  "args": {}
+ },
+ {
+  "cat": "note",
+  "say": "add a note to the carbonara: kids loved it",
+  "tool": "RULE",
+  "args": {}
+ },
+ {
+  "cat": "scale",
+  "say": "what would the carbonara ingredients be for 8 people",
+  "tool": "scale_recipe",
+  "args": {
+   "recipe": "carbonara",
+   "servings": "8"
+  },
+  "reply_has": [
+   "2 lb spaghetti",
+   "6 eggs"
+  ]
+ },
+ {
+  "cat": "scale",
+  "say": "I need to feed 12, scale the fried rice",
+  "tool": "scale_recipe",
+  "args": {
+   "servings": "12"
+  },
+  "reply_has": [
+   "6 cups cooked rice"
+  ]
+ },
+ {
+  "cat": "scale",
+  "say": "double the chili",
+  "tool": "RULE",
+  "args": {}
+ },
+ {
+  "cat": "convert",
+  "say": "how many ounces is 250 grams",
+  "tool": "convert_units",
+  "args": {
+   "value": "250"
+  },
+  "reply_has": [
+   "8.8"
+  ]
+ },
+ {
+  "cat": "convert",
+  "say": "what is 400 degrees fahrenheit in celsius",
+  "tool": "convert_units",
+  "args": {
+   "value": "400"
+  },
+  "reply_has": [
+   "204"
+  ]
+ },
+ {
+  "cat": "convert",
+  "say": "convert 2 cups to tablespoons",
+  "tool": "RULE",
+  "args": {}
+ },
+ {
+  "cat": "substitute",
+  "say": "I'm out of buttermilk, what can I use",
+  "tool": "substitute",
+  "args": {
+   "ingredient": "buttermilk"
+  },
+  "reply_has": [
+   "lemon juice"
+  ]
+ },
+ {
+  "cat": "substitute",
+  "say": "what can I use instead of heavy cream",
+  "tool": "substitute",
+  "args": {
+   "ingredient": "cream"
+  },
+  "reply_has": [
+   "half-and-half"
+  ]
+ },
+ {
+  "cat": "substitute",
+  "say": "substitute for eggs",
+  "tool": "substitute",
+  "args": {
+   "ingredient": "egg"
+  },
+  "reply_has": [
+   "flax"
+  ]
+ },
+ {
+  "cat": "cook",
+  "say": "walk me through the fried rice",
+  "tool": "start_cooking",
+  "args": {
+   "recipe": "fried rice"
+  },
+  "reply_has": [
+   "Step 1 of 2"
+  ]
+ },
+ {
+  "cat": "cook",
+  "say": "let's cook the carbonara",
+  "tool": "RULE",
+  "args": {}
+ },
+ {
+  "cat": "show",
+  "say": "what's in the chili recipe",
+  "tool": "show_recipe",
+  "args": {
+   "recipe": "chili"
+  },
+  "reply_has": [
+   "ground beef",
+   "chili powder"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what does it mean to deglaze a pan",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "liquid",
+   "browned",
+   "bits",
+   "scrape",
+   "pan"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "how can I tell when chicken is cooked through",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "165",
+   "juices",
+   "thermometer",
+   "temperature",
+   "clear"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "why should I let meat rest after cooking",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "juice",
+   "redistribut",
+   "moist",
+   "rest"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what's the difference between simmering and boiling",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "bubble",
+   "temperature",
+   "gentle",
+   "degrees",
+   "small"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "can I leave cooked rice out overnight",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "bacteria",
+   "hours",
+   "refrigerat",
+   "unsafe",
+   "no",
+   "not"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what does mise en place mean",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "prep",
+   "ingredients",
+   "ready",
+   "in place",
+   "before"
+  ]
+ }
+]

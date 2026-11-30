@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block title %}Chat{% endblock %}{% block body %}
+<h1>Sous-Chef chat</h1>
+<p class="mut">Try: “what can I make with chicken and rice?”, “add 1 tsp more salt to the carbonara”, “double the fried rice”, “cook the carbonara”, “note on carbonara: less pepper next time”. Model: {{ model }}</p>
+<div id="log" class="card" style="min-height:240px"></div>
+<div id="pending" class="card" hidden>
+ <strong id="psum"></strong><div id="pdiff" class="diff"></div>
+ <button id="yes">Apply</button> <button id="no" class="alt">Cancel</button>
+</div>
+<div id="timers"></div>
+<form id="f" class="row"><input id="t" autocomplete="off" placeholder="Type a message…" autofocus><button id="send" style="flex:none">Send</button>
+<button type="button" id="undo" class="alt" style="flex:none">Undo last change</button></form>
+<script>
+(function(){
+var sid=null, rid={{ recipe_id|tojson }}, busy=false;
+try{ if(rid===null){ var v=localStorage.getItem('sc_session'); if(v) sid=parseInt(v,10)||null; } }catch(e){}
+var log=document.getElementById('log'), pend=document.getElementById('pending'), tbox=document.getElementById('timers');
+function add(text,cls){var d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);d.scrollIntoView({block:'end'});return d;}
+function links(recipes){ if(!recipes||!recipes.length) return; var d=document.createElement('div');d.className='msg bot';
+ recipes.forEach(function(r){var a=document.createElement('a');a.href='/recipe/'+r.id;a.textContent=r.title;a.style.marginRight='1rem';d.appendChild(a);});
+ var q=document.createElement('div');d.appendChild(q);log.appendChild(d);}
+function elinks(ls){ if(!ls||!ls.length) return; var d=document.createElement('div');d.className='msg bot';
+ ls.forEach(function(l){ if(!/^https?:\/\//.test(l.url)) return; var a=document.createElement('a');a.href=l.url;a.target='_blank';a.rel='noopener noreferrer';
+  a.textContent=l.title+(l.source?' ('+l.source+')':'');a.style.display='block';d.appendChild(a);});
+ log.appendChild(d);}
+function timer(t){var d=document.createElement('div');d.className='card';var left=t.seconds;var b=document.createElement('button');b.className='alt';b.textContent='⏱ Start '+t.label+' timer';
+ d.appendChild(b);tbox.appendChild(d);
+ b.onclick=function(){b.disabled=true;var iv=setInterval(function(){left--;var m=Math.floor(left/60),s=left%60;b.textContent='⏱ '+m+':'+(s<10?'0':'')+s;
+  if(left<=0){clearInterval(iv);b.textContent="⏰ "+t.label+" — time's up!";}},1000);};}
+function show(r){
+ if(r.session_id){sid=r.session_id;try{localStorage.setItem('sc_session',String(sid));}catch(e){}}
+ add(r.text,r.error?'bot err':'bot'); links(r.recipes); elinks(r.links);
+ pend.hidden=!r.pending;
+ if(r.pending){document.getElementById('psum').textContent=r.pending.summary;var pd=document.getElementById('pdiff');pd.textContent='';
+  r.pending.diff.forEach(function(x){var l=document.createElement('div');l.className=x[0]=='-'?'minus':'plus';l.textContent=x[0]+' '+x[1];pd.appendChild(l);});}
+ if(r.timers&&r.timers.length){tbox.textContent='';r.timers.forEach(timer);} else if(r.mode!=='cooking'){tbox.textContent='';}
+ rid=null;
+}
+function post(url,body,label){ if(busy) return; busy=true; var w=add(label||'Thinking…','bot'); w.style.opacity=.6;
+ return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  .then(function(r){return r.json().then(function(j){if(!r.ok) throw new Error(j.detail||r.status);return j;});})
+  .then(function(j){w.remove();show(j);}).catch(function(e){w.remove();add('Sorry, that failed: '+e.message,'bot err');})
+  .then(function(){busy=false;}); }
+function send(text){ add(text,'user'); return post('/chat/message',{session_id:sid,text:text,recipe_id:rid}); }
+document.getElementById('f').onsubmit=function(e){e.preventDefault();var t=document.getElementById('t');var v=t.value.trim();if(!v)return;t.value='';send(v);};
+document.getElementById('yes').onclick=function(){post('/chat/confirm',{session_id:sid},'Applying…');};
+document.getElementById('no').onclick=function(){post('/chat/cancel',{session_id:sid},'Cancelling…');};
+document.getElementById('undo').onclick=function(){post('/chat/undo',{session_id:sid},'Undoing…');};
+var q={{ q|tojson }}; if(q){send(q);} else add('Hi! What are we cooking?','bot');
+})();
+</script>{% endblock %}

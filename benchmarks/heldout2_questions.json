@@ -1,0 +1,251 @@
+[
+ {
+  "cat": "search",
+  "say": "do I have anything with pecorino",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Carbonara"
+  ],
+  "reply_not": [
+   "Chili"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "quick weeknight meals under 25 minutes",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Fried Rice",
+   "Carbonara"
+  ],
+  "reply_not": [
+   "Chili",
+   "Cake"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "what's my longest recipe to make",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Chili"
+  ]
+ },
+ {
+  "cat": "search",
+  "say": "I want pasta tonight",
+  "tool": "search_recipes",
+  "args": {},
+  "reply_has": [
+   "Carbonara"
+  ],
+  "reply_not": [
+   "Cake"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "bump the salt in the carbonara up by half a teaspoon",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+1 1/2 tsp kosher salt"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "we only use 2 cloves of garlic in the carbonara",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+2 cloves garlic"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "add 2 tbsp butter to the fried rice",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+2 tbsp butter"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "the chili deserves 5 stars",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "+5 stars"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "tag the carbonara as a lunch too",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "lunch"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "take the beans out of the chili",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "-1 can beans"
+  ]
+ },
+ {
+  "cat": "edit",
+  "say": "change step 1 of the fried rice to heat the oil first",
+  "tool": "edit_recipe",
+  "args": {},
+  "reply_has": [
+   "heat the oil first"
+  ]
+ },
+ {
+  "cat": "note",
+  "say": "note for the lemon cake: use fewer lemons next time",
+  "tool": "RULE",
+  "args": {},
+  "reply_has": [
+   "fewer lemons"
+  ]
+ },
+ {
+  "cat": "scale",
+  "say": "triple the fried rice",
+  "tool": "RULE",
+  "args": {},
+  "reply_has": [
+   "6 cups cooked rice"
+  ]
+ },
+ {
+  "cat": "scale",
+  "say": "I'm cooking for 10, what do I need for the chili",
+  "tool": "scale_recipe",
+  "args": {},
+  "reply_has": [
+   "2 1/2 lb ground beef"
+  ]
+ },
+ {
+  "cat": "convert",
+  "say": "how many teaspoons are in 2 tablespoons",
+  "tool": "convert_units",
+  "args": {},
+  "reply_has": [
+   "6"
+  ]
+ },
+ {
+  "cat": "convert",
+  "say": "convert 1 pound to grams",
+  "tool": "RULE",
+  "args": {},
+  "reply_has": [
+   "453"
+  ]
+ },
+ {
+  "cat": "substitute",
+  "say": "what can I use in place of cornstarch",
+  "tool": "substitute",
+  "args": {},
+  "reply_has": [
+   "flour"
+  ]
+ },
+ {
+  "cat": "substitute",
+  "say": "we're out of soy sauce",
+  "tool": "substitute",
+  "args": {},
+  "reply_has": [
+   "tamari"
+  ]
+ },
+ {
+  "cat": "cook",
+  "say": "start cooking the lemon cake",
+  "tool": "RULE",
+  "args": {},
+  "reply_has": [
+   "Step 1 of 2"
+  ]
+ },
+ {
+  "cat": "show",
+  "say": "show me the beef chili",
+  "tool": "RULE",
+  "args": {},
+  "reply_has": [
+   "ground beef",
+   "Brown beef"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what's the difference between baking soda and baking powder",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "acid",
+   "leaven",
+   "rise",
+   "carbon",
+   "soda",
+   "powder"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "why does my pasta water need salt",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "flavor",
+   "season",
+   "taste",
+   "salt"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "what does it mean to blanch vegetables",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "boil",
+   "ice",
+   "water",
+   "brief",
+   "quick",
+   "cold"
+  ]
+ },
+ {
+  "cat": "explain",
+  "say": "how do I know when oil is hot enough for frying",
+  "tool": "explain",
+  "args": {},
+  "keywords": [
+   "shimmer",
+   "smok",
+   "wooden",
+   "bubble",
+   "350",
+   "degrees",
+   "thermometer",
+   "temperature",
+   "test"
+  ]
+ }
+]

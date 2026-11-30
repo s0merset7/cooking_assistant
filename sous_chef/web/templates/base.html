@@ -14,6 +14,8 @@ textarea{min-height:9rem}label{display:block;margin:.6rem 0 .2rem;font-weight:60
 button,.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:.5rem 1rem;cursor:pointer;text-decoration:none;font:inherit;display:inline-block;width:auto}
 .btn.alt,button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}.err{background:#fde8e4;border:1px solid #e9a79b;padding:.6rem;border-radius:6px}
 .mut{color:var(--mut)}
+.msg{padding:.5rem .8rem;border-radius:10px;margin:.4rem 0;max-width:92%;white-space:pre-wrap}.msg.user{background:#f3dccd;margin-left:auto}.msg.bot{background:var(--card);border:1px solid var(--bd)}.msg.err{background:#fde8e4}
+.diff{font-family:ui-monospace,monospace;font-size:.9rem;margin:.5rem 0}.diff .minus{background:#fde8e4}.diff .plus{background:#e3f3df}
 .thumb{width:72px;height:72px;object-fit:cover;border-radius:6px;float:left;margin-right:.8rem;background:#f0e6da}
 .hero{width:100%;max-height:340px;object-fit:cover;border-radius:8px}
 .dd{position:relative;border:1px solid var(--bd);border-radius:6px;background:#fff}
@@ -22,5 +24,5 @@ button,.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:
 .dd .menu label{display:flex;gap:.4rem;align-items:center;margin:.1rem 0;font-weight:400}.dd .menu input{width:auto}
 .dd+input{margin-top:.3rem}.clear{clear:both}h4{margin:.8rem 0 .2rem}
 </style></head><body>
-<header><a href="/">🍳 Sous-Chef</a><a href="/new">+ New recipe</a><a href="/import">Import from URL</a></header>
+<header><a href="/">🍳 Sous-Chef</a><a href="/new">+ New recipe</a><a href="/import">Import from URL</a><a href="/chat">💬 Chat</a></header>
 <main>{% block body %}{% endblock %}</main></body></html>

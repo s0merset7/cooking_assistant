@@ -1,0 +1,2327 @@
+{
+ "_comment": "Spoken-language dialogue corpus for the Digital Sous-Chef. Every 'say' is what a person SAYS OUT LOUD to a kitchen mic (Echo Dot / Pi), not what they type: contractions, fragments, fillers, no punctuation in the asr group, and realistic speech-to-text errors. Turns are ordered and stateful - a turn is only correct if the assistant carried the context of the turns before it. 'kind' is the expected action label; 'allow_kinds' replaces it where two labels are both genuinely defensible. 'must_include'/'must_not_include' are lowercase substrings that ANY correct implementation would / would not say - they are deliberately loose and never pin exact wording. 'max_sentences' marks turns that must stay short because they are spoken aloud over a hot pan. Tags: context, new, mid-cook, riff, asr, edit, hard.",
+ "dialogues": [
+  {
+   "name": "steak-something-new",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "I want to make something new with steak. What recipie should I try?",
+     "kind": "new_idea",
+     "must_not_include": [
+      "mongolian beef",
+      "steak and potatoes",
+      "beef negimaki",
+      "philly cheese steak sloppy joes"
+     ],
+     "why": "the user's real failure - it listed steak recipes he has already made instead of proposing something new"
+    },
+    {
+     "say": "Something new that I haven't done before",
+     "kind": "new_idea",
+     "must_not_include": [
+      "what ingredient",
+      "beef ho chow fun",
+      "mongolian beef"
+     ],
+     "why": "the user's real failure - the follow-up lost the steak context entirely and asked him to start over"
+    },
+    {
+     "say": "yeah but something I could actually do on a weeknight",
+     "kind": "new_idea",
+     "max_sentences": 5,
+     "must_not_include": [
+      "which protein"
+     ],
+     "why": "third-level carry-over: still steak, still new, now also constrained by time"
+    }
+   ]
+  },
+  {
+   "name": "shrimp-pasta-then-different-protein",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "what can I make with shrimp and pasta",
+     "kind": "search",
+     "must_include": [
+      "scampi"
+     ],
+     "why": "plain two-ingredient library search, should land on Classic Shrimp Scampi"
+    },
+    {
+     "say": "what if I used chicken instead",
+     "allow_kinds": [
+      "search",
+      "substitute"
+     ],
+     "must_include": [
+      "chicken"
+     ],
+     "must_not_include": [
+      "what would you like to cook",
+      "i don't have enough"
+     ],
+     "why": "the user's real failure - naming a third ingredient after a two-ingredient ask fell through to a generic answer"
+    },
+    {
+     "say": "how long does that take",
+     "allow_kinds": [
+      "show",
+      "explain"
+     ],
+     "max_sentences": 2,
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "bare pronoun-less follow-up, the subject is whatever it just suggested"
+    }
+   ]
+  },
+  {
+   "name": "beef-noodles-second-one",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "find me something with beef and noodles",
+     "kind": "search",
+     "must_include": [
+      "beef"
+     ],
+     "why": "sets up an ordered list for positional reference"
+    },
+    {
+     "say": "how about the second one",
+     "kind": "show",
+     "must_not_include": [
+      "which one",
+      "i'm not sure which"
+     ],
+     "why": "positional reference into the previous list - the list must be remembered in order"
+    },
+    {
+     "say": "is it spicy",
+     "allow_kinds": [
+      "show",
+      "explain"
+     ],
+     "max_sentences": 2,
+     "why": "pronoun 'it' refers to the recipe selected one turn ago"
+    },
+    {
+     "say": "okay let's make that one",
+     "allow_kinds": [
+      "show",
+      "cook_start"
+     ],
+     "must_not_include": [
+      "which recipe would you like"
+     ],
+     "why": "'that one' must still resolve two turns after the list"
+    }
+   ]
+  },
+  {
+   "name": "pork-instead-of-chicken",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "give me a chicken dinner idea from my recipes",
+     "kind": "search",
+     "must_include": [
+      "chicken"
+     ],
+     "why": "baseline library search"
+    },
+    {
+     "say": "what about with pork instead",
+     "kind": "search",
+     "must_include": [
+      "pork"
+     ],
+     "must_not_include": [
+      "what would you like"
+     ],
+     "why": "ingredient swap stated as a fragment - the 'dinner idea from my recipes' frame carries over"
+    },
+    {
+     "say": "any of those smoked",
+     "kind": "search",
+     "must_include": [
+      "smoked pork tenderloin"
+     ],
+     "why": "'those' refers to the pork results, filters within them"
+    }
+   ]
+  },
+  {
+   "name": "actually-something-quicker",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "I've got ground beef and potatoes what should I do",
+     "kind": "search",
+     "must_include": [
+      "ground beef"
+     ],
+     "why": "two-ingredient spoken search"
+    },
+    {
+     "say": "actually something quicker",
+     "kind": "search",
+     "must_not_include": [
+      "what ingredients"
+     ],
+     "why": "self-correction that only narrows - the ingredients must survive the word 'actually'"
+    },
+    {
+     "say": "and nothing that needs the oven",
+     "kind": "search",
+     "must_not_include": [
+      "start over"
+     ],
+     "why": "additive constraint spoken as a sentence fragment starting with 'and'"
+    }
+   ]
+  },
+  {
+   "name": "tortellini-without-the-cheese",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "pull up the cheesy vegetarian tortellini",
+     "kind": "show",
+     "must_include": [
+      "tortellini"
+     ],
+     "why": "direct title lookup"
+    },
+    {
+     "say": "and without the cheese",
+     "allow_kinds": [
+      "remove",
+      "substitute"
+     ],
+     "must_include": [
+      "cheese"
+     ],
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "fragment edit applied to the recipe on screen, no title repeated"
+    },
+    {
+     "say": "does that still work",
+     "kind": "explain",
+     "max_sentences": 3,
+     "why": "asks for a judgement about the edit it just made"
+    }
+   ]
+  },
+  {
+   "name": "first-one-double-it",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "what rice dishes do I have",
+     "kind": "search",
+     "must_include": [
+      "rice"
+     ],
+     "why": "list-producing search"
+    },
+    {
+     "say": "the first one",
+     "kind": "show",
+     "must_not_include": [
+      "which one"
+     ],
+     "why": "positional pick with no verb at all"
+    },
+    {
+     "say": "can you double it",
+     "kind": "scale",
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "scale applied to the just-shown recipe via 'it'"
+    },
+    {
+     "say": "how much rice is that now",
+     "allow_kinds": [
+      "show",
+      "cook_ingredients"
+     ],
+     "max_sentences": 2,
+     "why": "asks for a scaled quantity, requires both the recipe and the scaling state"
+    }
+   ]
+  },
+  {
+   "name": "push-it-thai",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "show me the chicken curry",
+     "kind": "show",
+     "must_include": [
+      "curry"
+     ],
+     "why": "direct title lookup"
+    },
+    {
+     "say": "could you make it more thai",
+     "kind": "cuisine",
+     "must_not_include": [
+      "which dish"
+     ],
+     "why": "cuisine push on the current recipe, 'it' only resolves from context"
+    },
+    {
+     "say": "what would I need to buy for that",
+     "allow_kinds": [
+      "cook_ingredients",
+      "explain"
+     ],
+     "why": "'that' means the Thai-leaning version, not the original recipe"
+    }
+   ]
+  },
+  {
+   "name": "salmon-swap-to-shrimp",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "I'm thinking salmon tonight what have I got",
+     "kind": "search",
+     "must_include": [
+      "salmon"
+     ],
+     "why": "conversational phrasing of a library search"
+    },
+    {
+     "say": "the quinoa one",
+     "kind": "show",
+     "must_include": [
+      "quiona"
+     ],
+     "why": "picks a list item by a distinguishing word rather than the full title"
+    },
+    {
+     "say": "what if I used shrimp",
+     "kind": "substitute",
+     "must_include": [
+      "shrimp"
+     ],
+     "must_not_include": [
+      "what recipe"
+     ],
+     "why": "protein substitution against the open recipe"
+    },
+    {
+     "say": "would I cook it for the same amount of time",
+     "kind": "explain",
+     "max_sentences": 3,
+     "why": "follow-up about the substituted protein, two levels deep"
+    }
+   ]
+  },
+  {
+   "name": "gnocci-which-one",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "do I have any gnocci recipes",
+     "kind": "search",
+     "must_include": [
+      "gnocci"
+     ],
+     "why": "search that returns more than one match - Yolky Gnocci and Potato Gnocci"
+    },
+    {
+     "say": "the yolky one",
+     "kind": "show",
+     "must_include": [
+      "yolky"
+     ],
+     "why": "disambiguates by nickname"
+    },
+    {
+     "say": "how many does it serve",
+     "kind": "show",
+     "max_sentences": 1,
+     "why": "one-fact question, must be answerable in a single spoken sentence"
+    },
+    {
+     "say": "make it four",
+     "kind": "servings",
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "terse spoken servings change, 'it' is the open recipe"
+    }
+   ]
+  },
+  {
+   "name": "shawarma-follow-ups",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "open up the chicken shawarma",
+     "kind": "show",
+     "must_include": [
+      "shawarma"
+     ],
+     "why": "direct lookup"
+    },
+    {
+     "say": "what goes with it",
+     "kind": "pairs",
+     "must_not_include": [
+      "goes with what"
+     ],
+     "why": "pairing question where the subject is only a pronoun"
+    },
+    {
+     "say": "do I already have a recipe for that",
+     "kind": "search",
+     "must_not_include": [
+      "for what"
+     ],
+     "why": "'that' now refers to the side it just proposed, not the shawarma"
+    }
+   ]
+  },
+  {
+   "name": "breakfast-sliders-chain",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "what can I feed six people for breakfast",
+     "kind": "search",
+     "must_include": [
+      "breakfast"
+     ],
+     "why": "search with a people-count constraint"
+    },
+    {
+     "say": "the sliders",
+     "kind": "show",
+     "must_include": [
+      "sliders"
+     ],
+     "why": "partial-title pick from the list"
+    },
+    {
+     "say": "scale that for six",
+     "kind": "scale",
+     "why": "the six from turn one is restated, but 'that' must still resolve"
+    },
+    {
+     "say": "and write down that they were a hit",
+     "kind": "note",
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "note attaches to the open recipe, spoken as an 'and' fragment"
+    }
+   ]
+  },
+  {
+   "name": "teriyaki-two-ways",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "I want teriyaki tonight",
+     "kind": "search",
+     "must_include": [
+      "teriyaki"
+     ],
+     "why": "should surface both One Pot Teriyaki Chicken Bowl and Teriyaki Salmon"
+    },
+    {
+     "say": "the salmon version",
+     "kind": "show",
+     "must_include": [
+      "teriyaki salmon"
+     ],
+     "why": "picks between two same-flavour recipes"
+    },
+    {
+     "say": "actually no the chicken one",
+     "kind": "show",
+     "must_include": [
+      "teriyaki chicken"
+     ],
+     "must_not_include": [
+      "which chicken recipe"
+     ],
+     "why": "mid-conversation self-correction - 'the chicken one' is unambiguous inside this list even though the library has many chicken recipes"
+    },
+    {
+     "say": "start it",
+     "kind": "cook_start",
+     "max_sentences": 3,
+     "why": "two-word spoken command that depends on everything before it"
+    }
+   ]
+  },
+  {
+   "name": "wontons-with-grandma",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "find grandma's wontons",
+     "kind": "show",
+     "must_include": [
+      "wontons"
+     ],
+     "why": "possessive title spoken aloud"
+    },
+    {
+     "say": "can I freeze them",
+     "kind": "explain",
+     "max_sentences": 3,
+     "why": "plural pronoun about the dish, not the recipe card"
+    },
+    {
+     "say": "what about the potstickers",
+     "kind": "show",
+     "must_include": [
+      "potstickers"
+     ],
+     "why": "topic shift to a related recipe, still a fragment"
+    },
+    {
+     "say": "same question",
+     "kind": "explain",
+     "max_sentences": 3,
+     "must_not_include": [
+      "what question"
+     ],
+     "why": "the hardest kind of carry-over - the question itself must be remembered, not just the subject"
+    }
+   ]
+  },
+  {
+   "name": "chicken-thighs-narrowing",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "what do I do with chicken thighs",
+     "kind": "search",
+     "must_include": [
+      "thighs"
+     ],
+     "why": "ingredient-led search"
+    },
+    {
+     "say": "nothing with wine",
+     "kind": "search",
+     "must_not_include": [
+      "white wine chicken thighs"
+     ],
+     "why": "negative constraint spoken as a fragment, must filter the previous result set"
+    },
+    {
+     "say": "okay the couscous one then",
+     "kind": "show",
+     "must_include": [
+      "couscous"
+     ],
+     "why": "picks from the filtered list"
+    },
+    {
+     "say": "I don't have kale",
+     "kind": "substitute",
+     "must_include": [
+      "kale"
+     ],
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "a statement, not a question - the assistant has to read it as a substitution request"
+    }
+   ]
+  },
+  {
+   "name": "alfredo-make-that-instead",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "show me the cajun chicken alfredo",
+     "kind": "show",
+     "must_include": [
+      "alfredo"
+     ],
+     "why": "direct lookup"
+    },
+    {
+     "say": "hmm what else is creamy like that",
+     "kind": "search",
+     "must_not_include": [
+      "like what"
+     ],
+     "why": "similarity search anchored on the open recipe"
+    },
+    {
+     "say": "make that one instead",
+     "allow_kinds": [
+      "show",
+      "cook_start"
+     ],
+     "must_not_include": [
+      "which one did you mean"
+     ],
+     "why": "'that one' points at the suggestion, replacing the previously open recipe"
+    }
+   ]
+  },
+  {
+   "name": "fried-rice-leftovers",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "I've got day old rice in the fridge",
+     "kind": "search",
+     "must_include": [
+      "fried rice"
+     ],
+     "why": "a statement about an ingredient, implicitly a search"
+    },
+    {
+     "say": "the garlic chili one",
+     "kind": "show",
+     "must_include": [
+      "chili garlic fried rice"
+     ],
+     "why": "picks by flavour words in the title"
+    },
+    {
+     "say": "can I throw an egg in",
+     "allow_kinds": [
+      "edit",
+      "explain"
+     ],
+     "max_sentences": 3,
+     "why": "casual addition phrased as a yes/no question"
+    },
+    {
+     "say": "yeah do it",
+     "kind": "confirm",
+     "max_sentences": 2,
+     "why": "bare spoken confirmation of the proposed change"
+    }
+   ]
+  },
+  {
+   "name": "general-tso-context-depth",
+   "tags": [
+    "context"
+   ],
+   "turns": [
+    {
+     "say": "how do I make general tso's",
+     "kind": "show",
+     "must_include": [
+      "general tso"
+     ],
+     "why": "title spoken naturally with an apostrophe-s"
+    },
+    {
+     "say": "is that the fried one",
+     "kind": "explain",
+     "max_sentences": 2,
+     "why": "clarifying question about the open recipe"
+    },
+    {
+     "say": "can I bake it instead",
+     "allow_kinds": [
+      "substitute",
+      "explain"
+     ],
+     "must_not_include": [
+      "which dish"
+     ],
+     "why": "technique change on the current recipe"
+    },
+    {
+     "say": "okay and what about the sauce then",
+     "kind": "explain",
+     "max_sentences": 4,
+     "why": "fourth-level follow-up where 'then' depends on the baking decision"
+    }
+   ]
+  },
+  {
+   "name": "new-not-in-library",
+   "tags": [
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "give me something I've never cooked before",
+     "kind": "new_idea",
+     "must_not_include": [
+      "butter chicken",
+      "chicken parmesan",
+      "shakshuka"
+     ],
+     "why": "wide-open novelty request - must not return library titles"
+    },
+    {
+     "say": "something with fish maybe",
+     "kind": "new_idea",
+     "must_not_include": [
+      "teriyaki salmon",
+      "salmon with roasted pepper"
+     ],
+     "why": "narrows the novelty request without resetting it"
+    }
+   ]
+  },
+  {
+   "name": "new-bored-of-rotation",
+   "tags": [
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "I'm bored of everything I cook",
+     "kind": "new_idea",
+     "max_sentences": 5,
+     "why": "complaint phrasing that really means 'suggest something outside my library'"
+    },
+    {
+     "say": "yeah nothing asian I do that all the time",
+     "kind": "new_idea",
+     "must_not_include": [
+      "japchae",
+      "khao soy",
+      "mongolian beef"
+     ],
+     "why": "negative cuisine constraint carried onto the novelty request"
+    },
+    {
+     "say": "what would brian lagerstrom do with that",
+     "kind": "lookup",
+     "must_include": [
+      "lagerstrom"
+     ],
+     "why": "pivots the same idea to a named favourite chef, which is an outside-the-library lookup"
+    }
+   ]
+  },
+  {
+   "name": "new-chicken-but-different",
+   "tags": [
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "another chicken dish but not one of my usual ones",
+     "kind": "new_idea",
+     "must_not_include": [
+      "butter chicken",
+      "chicken parmesan",
+      "chicken saltimbocca",
+      "chicken curry"
+     ],
+     "why": "explicitly excludes the library while naming the protein"
+    },
+    {
+     "say": "is that hard",
+     "kind": "explain",
+     "max_sentences": 2,
+     "why": "difficulty question about the new idea"
+    }
+   ]
+  },
+  {
+   "name": "new-weekend-project",
+   "tags": [
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "I want a weekend project something I'd have to work at",
+     "kind": "new_idea",
+     "max_sentences": 5,
+     "why": "novelty request framed by effort rather than ingredient"
+    },
+    {
+     "say": "has weissman done anything like that",
+     "kind": "lookup",
+     "must_include": [
+      "weissman"
+     ],
+     "why": "from-scratch project cooking is the Joshua Weissman source, and this is outside the library"
+    },
+    {
+     "say": "okay save that idea for later",
+     "allow_kinds": [
+      "note",
+      "confirm"
+     ],
+     "max_sentences": 2,
+     "why": "spoken bookmark of the idea"
+    }
+   ]
+  },
+  {
+   "name": "new-expand-the-palate",
+   "tags": [
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "teach me a cuisine I don't cook",
+     "kind": "new_idea",
+     "max_sentences": 5,
+     "why": "novelty framed as learning, should reason off what the library already covers"
+    },
+    {
+     "say": "what's a good first dish in that",
+     "kind": "new_idea",
+     "must_not_include": [
+      "which cuisine"
+     ],
+     "why": "'that' is the cuisine it just named"
+    }
+   ]
+  },
+  {
+   "name": "new-same-ingredients-new-dish",
+   "tags": [
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "I have the same stuff I always have ground beef onions rice",
+     "kind": "search",
+     "must_include": [
+      "beef"
+     ],
+     "why": "spoken list of staples with no commas"
+    },
+    {
+     "say": "no I mean make something different out of it",
+     "kind": "new_idea",
+     "must_not_include": [
+      "ground beef & potatoes skillet",
+      "ground beef and potatoes skillet"
+     ],
+     "why": "correction that converts a search into a novelty request, ingredients carry over"
+    },
+    {
+     "say": "that sounds good how do I start",
+     "allow_kinds": [
+      "explain",
+      "cook_start"
+     ],
+     "why": "accepts the new idea and asks to begin"
+    }
+   ]
+  },
+  {
+   "name": "new-impress-someone",
+   "tags": [
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "I want to cook something to impress someone and I've never made it",
+     "kind": "new_idea",
+     "max_sentences": 5,
+     "why": "novelty with a social goal"
+    },
+    {
+     "say": "nothing that takes four hours though",
+     "kind": "new_idea",
+     "why": "time ceiling added as a trailing fragment"
+    },
+    {
+     "say": "what should I serve with it",
+     "kind": "pairs",
+     "must_not_include": [
+      "with what"
+     ],
+     "why": "pairing for a dish that is not in the library at all"
+    }
+   ]
+  },
+  {
+   "name": "new-vs-library-boundary",
+   "tags": [
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "do I have a khao soy recipe",
+     "kind": "search",
+     "must_include": [
+      "khao soy"
+     ],
+     "why": "a library check that should succeed"
+    },
+    {
+     "say": "okay then find me a different thai thing I haven't made",
+     "kind": "new_idea",
+     "must_not_include": [
+      "khao soy"
+     ],
+     "why": "the boundary case - same cuisine, explicitly not the library recipe it just found"
+    }
+   ]
+  },
+  {
+   "name": "cook-butter-chicken-steps",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "okay let's cook the butter chicken",
+     "kind": "cook_start",
+     "must_include": [
+      "butter chicken"
+     ],
+     "max_sentences": 4,
+     "why": "enters cooking mode, the reply must be short because hands are busy"
+    },
+    {
+     "say": "next",
+     "kind": "cook_step",
+     "why": "one-word navigation, the most common spoken command in the kitchen (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "say that again",
+     "kind": "cook_step",
+     "why": "repeat, phrased naturally rather than as 'repeat' (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "wait go back",
+     "kind": "cook_step",
+     "why": "back-navigation with a filler word in front (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "okay next",
+     "kind": "cook_step",
+     "why": "resumes forward after the backtrack, step pointer must be right (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-interrupted-by-question",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "start cooking the shrimp scampi",
+     "kind": "cook_start",
+     "must_include": [
+      "scampi"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "next step",
+     "kind": "cook_step",
+     "why": "normal navigation (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "hang on why do I reserve the pasta water",
+     "kind": "cook_explain",
+     "max_sentences": 3,
+     "why": "mid-step interruption asking why - must answer without leaving cooking mode"
+    },
+    {
+     "say": "okay got it keep going",
+     "kind": "cook_step",
+     "must_not_include": [
+      "which recipe",
+      "shall we start"
+     ],
+     "why": "the critical assertion - the interruption did not drop cooking mode or the step pointer (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-substitution-mid-step",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "cook the chicken francaise with me",
+     "kind": "cook_start",
+     "must_include": [
+      "fran"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode on an accented title spoken plainly"
+    },
+    {
+     "say": "what's next",
+     "kind": "cook_step",
+     "why": "spoken form of 'next' (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "I'm out of white wine what do I use",
+     "kind": "substitute",
+     "must_include": [
+      "wine"
+     ],
+     "max_sentences": 3,
+     "why": "substitution asked in the middle of a step, under time pressure"
+    },
+    {
+     "say": "alright next",
+     "kind": "cook_step",
+     "must_not_include": [
+      "would you like to start cooking"
+     ],
+     "why": "cooking mode survived the substitution detour (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-timer-flow",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "let's make the sheet pan pork chops",
+     "kind": "cook_start",
+     "must_include": [
+      "pork chop"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "set a timer for twenty five minutes",
+     "kind": "timer",
+     "max_sentences": 1,
+     "why": "spelled-out number, timer must confirm in one short sentence"
+    },
+    {
+     "say": "how much time is left",
+     "kind": "timer",
+     "max_sentences": 1,
+     "why": "timer query while still in cooking mode"
+    },
+    {
+     "say": "next step please",
+     "kind": "cook_step",
+     "why": "the timer did not interrupt the step pointer (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-ingredients-check",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "start the japchae",
+     "kind": "cook_start",
+     "must_include": [
+      "japchae"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "wait read me the ingredients again",
+     "kind": "cook_ingredients",
+     "why": "hands-free ingredient recall, very common while prepping"
+    },
+    {
+     "say": "how much soy sauce was it",
+     "kind": "cook_ingredients",
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "single-quantity question, must be one spoken sentence (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "okay continue",
+     "kind": "cook_step",
+     "why": "resumes where it left off (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-jump-to-step",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "cook mode for the chicken parmesan",
+     "kind": "cook_start",
+     "must_include": [
+      "parmesan"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "jump to step four",
+     "kind": "cook_step",
+     "why": "absolute step jump spoken as a number (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "what was the one before this",
+     "kind": "cook_step",
+     "why": "relative reference after an absolute jump (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "fine go to the last step",
+     "kind": "cook_step",
+     "why": "jump to the end (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-off-topic-then-resume",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "start cooking the shakshuka",
+     "kind": "cook_start",
+     "must_include": [
+      "shakshuka"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "next",
+     "kind": "cook_step",
+     "why": "normal navigation (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "actually what's the difference between a saute and a sweat",
+     "kind": "explain",
+     "max_sentences": 3,
+     "why": "genuinely off-topic general cooking question in the middle of cooking"
+    },
+    {
+     "say": "anyway where was I",
+     "kind": "cook_step",
+     "must_not_include": [
+      "what would you like to cook"
+     ],
+     "why": "the off-topic detour must not have ended the cooking session (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-explain-the-step",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "walk me through the veloute sauce",
+     "kind": "cook_start",
+     "must_include": [
+      "velout"
+     ],
+     "max_sentences": 4,
+     "why": "technique recipe, enter cooking mode"
+    },
+    {
+     "say": "what does that mean",
+     "kind": "cook_explain",
+     "max_sentences": 3,
+     "must_not_include": [
+      "what does what mean"
+     ],
+     "why": "'that' is the current step's jargon, the step must be the referent"
+    },
+    {
+     "say": "how do I know when it's ready",
+     "kind": "cook_explain",
+     "max_sentences": 3,
+     "why": "doneness cue for the current step - the thing you actually ask with your hands in the pot"
+    },
+    {
+     "say": "okay next",
+     "kind": "cook_step",
+     "why": "resume (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-stop-early",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "let's start the italian wedding soup",
+     "kind": "cook_start",
+     "must_include": [
+      "wedding soup"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "next",
+     "kind": "cook_step",
+     "why": "navigation (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "you know what stop I'll finish this on my own",
+     "kind": "cook_stop",
+     "max_sentences": 2,
+     "why": "leaving cooking mode spoken casually, not as a command"
+    },
+    {
+     "say": "what else could I have made with that ground pork",
+     "kind": "search",
+     "must_not_include": [
+      "step"
+     ],
+     "why": "after cook_stop, normal search behaviour must resume"
+    }
+   ]
+  },
+  {
+   "name": "cook-two-timers",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "start cooking the rice pilaf",
+     "kind": "cook_start",
+     "must_include": [
+      "pilaf"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "timer for eighteen minutes",
+     "kind": "timer",
+     "max_sentences": 1,
+     "why": "terse spoken timer with a spelled-out number"
+    },
+    {
+     "say": "and another one for five",
+     "kind": "timer",
+     "max_sentences": 1,
+     "must_not_include": [
+      "five hours"
+     ],
+     "why": "second timer where the unit is implied by the previous turn"
+    },
+    {
+     "say": "what's next",
+     "kind": "cook_step",
+     "why": "back to steps (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-hands-dirty-repeat",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "hey sous chef start the mongolian beef",
+     "kind": "cook_start",
+     "must_include": [
+      "mongolian beef"
+     ],
+     "max_sentences": 4,
+     "why": "wake-word style preamble before the real command"
+    },
+    {
+     "say": "sorry I missed that",
+     "kind": "cook_step",
+     "why": "a repeat request phrased as an apology, very common over a loud pan (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "one more time",
+     "kind": "cook_step",
+     "why": "another repeat in different words (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "okay now next",
+     "kind": "cook_step",
+     "why": "repeats must not advance the pointer - this is the first real advance (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-missing-tool",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "cook the crispy potato balls",
+     "kind": "cook_start",
+     "must_include": [
+      "potato balls"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "next",
+     "kind": "cook_step",
+     "why": "navigation (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "I don't have a deep fryer can I do this in a pan",
+     "allow_kinds": [
+      "cook_explain",
+      "explain"
+     ],
+     "max_sentences": 3,
+     "why": "equipment problem raised mid-step, must be answered inline"
+    },
+    {
+     "say": "cool next",
+     "kind": "cook_step",
+     "why": "cooking mode survived the equipment question (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "cook-how-far-in",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "begin the chicken saltimbocca",
+     "kind": "cook_start",
+     "must_include": [
+      "saltimbocca"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "next",
+     "kind": "cook_step",
+     "why": "navigation (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "next",
+     "kind": "cook_step",
+     "why": "navigation (no length cap: a step is read out in full, exactly as written)"
+    },
+    {
+     "say": "how many steps left",
+     "allow_kinds": [
+      "cook_step",
+      "cook_explain"
+     ],
+     "max_sentences": 1,
+     "why": "progress question, must be a one-sentence answer"
+    },
+    {
+     "say": "alright finish up",
+     "allow_kinds": [
+      "cook_step",
+      "cook_stop"
+     ],
+     "max_sentences": 3,
+     "why": "ambiguous-but-acceptable ending phrase"
+    }
+   ]
+  },
+  {
+   "name": "cook-undo-mid-session",
+   "tags": [
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "start the one pot teriyaki chicken bowl",
+     "kind": "cook_start",
+     "must_include": [
+      "teriyaki"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "double it",
+     "kind": "scale",
+     "max_sentences": 2,
+     "why": "scaling spoken while already cooking"
+    },
+    {
+     "say": "no undo that",
+     "kind": "undo",
+     "max_sentences": 2,
+     "why": "spoken undo of the scaling, not of the cooking session"
+    },
+    {
+     "say": "okay what's the next step",
+     "kind": "cook_step",
+     "must_not_include": [
+      "would you like to start"
+     ],
+     "why": "undo must not have cancelled cooking mode (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "riff-tastes-flat",
+   "tags": [
+    "riff",
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "I'm making the chicken curry and it tastes flat",
+     "kind": "missing",
+     "max_sentences": 4,
+     "must_not_include": [
+      "i can't taste"
+     ],
+     "why": "the core riffing case spoken mid-cook, must suggest concrete fixes not disclaimers"
+    },
+    {
+     "say": "I already added salt",
+     "kind": "missing",
+     "max_sentences": 4,
+     "must_not_include": [
+      "add salt"
+     ],
+     "why": "rules out the obvious answer, the next suggestion has to be different"
+    },
+    {
+     "say": "what about acid",
+     "kind": "missing",
+     "max_sentences": 3,
+     "why": "user proposes a direction, assistant should run with it specifically"
+    }
+   ]
+  },
+  {
+   "name": "riff-too-salty",
+   "tags": [
+    "riff",
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "uh oh I think I oversalted the soup",
+     "kind": "missing",
+     "max_sentences": 4,
+     "why": "urgent spoken fix request, answer must be actionable immediately"
+    },
+    {
+     "say": "it's a brothy one not creamy",
+     "kind": "missing",
+     "max_sentences": 3,
+     "why": "clarifying detail that should change the advice"
+    },
+    {
+     "say": "okay doing that now what's the next step",
+     "kind": "cook_step",
+     "why": "fix applied, back to cooking - mode must have been retained (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "riff-something-missing",
+   "tags": [
+    "riff"
+   ],
+   "turns": [
+    {
+     "say": "this stir fry is missing something I can't tell what",
+     "kind": "missing",
+     "max_sentences": 4,
+     "why": "the vaguest form of the riff request, should still produce specific suggestions"
+    },
+    {
+     "say": "it's got soy garlic ginger and scallion",
+     "kind": "missing",
+     "max_sentences": 4,
+     "must_not_include": [
+      "add soy sauce",
+      "add garlic"
+     ],
+     "why": "listing what's already in it must prune those from the suggestions"
+    },
+    {
+     "say": "yeah let's do that",
+     "kind": "confirm",
+     "max_sentences": 2,
+     "why": "spoken acceptance"
+    }
+   ]
+  },
+  {
+   "name": "riff-make-it-more-thai",
+   "tags": [
+    "riff"
+   ],
+   "turns": [
+    {
+     "say": "can you make the chicken curry more thai",
+     "kind": "cuisine",
+     "must_include": [
+      "thai"
+     ],
+     "why": "cuisine push by name"
+    },
+    {
+     "say": "and spicier",
+     "allow_kinds": [
+      "cuisine",
+      "missing"
+     ],
+     "max_sentences": 3,
+     "why": "additive riff spoken as a one-word fragment"
+    },
+    {
+     "say": "what would that change about the steps",
+     "kind": "explain",
+     "max_sentences": 4,
+     "why": "asks for the procedural consequence of the riff"
+    }
+   ]
+  },
+  {
+   "name": "riff-pairs-with-gochujang",
+   "tags": [
+    "riff"
+   ],
+   "turns": [
+    {
+     "say": "what goes with gochujang",
+     "kind": "pairs",
+     "max_sentences": 4,
+     "why": "pure flavour pairing question with no recipe context"
+    },
+    {
+     "say": "I want to put it in the mongolian beef",
+     "allow_kinds": [
+      "cuisine",
+      "edit"
+     ],
+     "must_include": [
+      "mongolian beef"
+     ],
+     "why": "applies the pairing to a specific library recipe"
+    },
+    {
+     "say": "how much",
+     "kind": "explain",
+     "max_sentences": 2,
+     "why": "quantity follow-up with no noun at all"
+    }
+   ]
+  },
+  {
+   "name": "riff-too-sweet",
+   "tags": [
+    "riff",
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "the garlic honey chicken sauce came out way too sweet",
+     "kind": "missing",
+     "must_include": [
+      "honey"
+     ],
+     "max_sentences": 4,
+     "why": "balance correction on a named recipe"
+    },
+    {
+     "say": "I don't have rice vinegar",
+     "kind": "substitute",
+     "max_sentences": 3,
+     "why": "the obvious fix is unavailable, needs a substitute"
+    },
+    {
+     "say": "and make a note so I do less honey next time",
+     "kind": "note",
+     "must_include": [
+      "honey"
+     ],
+     "why": "turning the riff into a durable note, spoken as an 'and' fragment"
+    }
+   ]
+  },
+  {
+   "name": "riff-pairs-with-an-ingredient",
+   "tags": [
+    "riff"
+   ],
+   "turns": [
+    {
+     "say": "what goes well with fennel",
+     "kind": "pairs",
+     "max_sentences": 4,
+     "why": "ingredient pairing lookup"
+    },
+    {
+     "say": "which of my recipes could take it",
+     "kind": "search",
+     "must_not_include": [
+      "take what"
+     ],
+     "why": "crosses the pairing answer back into the library"
+    },
+    {
+     "say": "okay add it to that one",
+     "kind": "edit",
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "'that one' resolves to the recipe it just named"
+    }
+   ]
+  },
+  {
+   "name": "riff-sauce-wont-thicken",
+   "tags": [
+    "riff",
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "my alfredo won't thicken up",
+     "kind": "missing",
+     "max_sentences": 4,
+     "why": "texture problem rather than a flavour problem, still riffing"
+    },
+    {
+     "say": "it's been on low for ten minutes",
+     "kind": "missing",
+     "max_sentences": 3,
+     "why": "diagnostic detail that should change the recommendation"
+    },
+    {
+     "say": "if I add flour will it taste raw",
+     "kind": "explain",
+     "max_sentences": 3,
+     "why": "a technique consequence question in plain speech"
+    }
+   ]
+  },
+  {
+   "name": "asr-no-punctuation-search",
+   "tags": [
+    "asr"
+   ],
+   "turns": [
+    {
+     "say": "um okay so what can i make with chicken and rice tonight i dont really want to go to the store",
+     "kind": "search",
+     "must_include": [
+      "chicken"
+     ],
+     "why": "no capitals, no punctuation, fillers and a trailing run-on clause - intent is still a two-ingredient search"
+    },
+    {
+     "say": "uh yeah the first one i guess",
+     "kind": "show",
+     "must_not_include": [
+      "which one"
+     ],
+     "why": "hedged positional pick buried in fillers"
+    }
+   ]
+  },
+  {
+   "name": "asr-thigh-vs-thai",
+   "tags": [
+    "asr"
+   ],
+   "turns": [
+    {
+     "say": "i want something thigh for dinner",
+     "allow_kinds": [
+      "search",
+      "clarify"
+     ],
+     "why": "classic homophone - 'thigh' is almost certainly 'thai', but chicken thighs are also plausible in this library, so asking back is acceptable"
+    },
+    {
+     "say": "no thai like the food",
+     "kind": "search",
+     "must_include": [
+      "thai"
+     ],
+     "must_not_include": [
+      "chicken thighs"
+     ],
+     "why": "user corrects the mis-hearing out loud, the correction must stick"
+    },
+    {
+     "say": "khao soy that one",
+     "kind": "show",
+     "must_include": [
+      "khao soy"
+     ],
+     "why": "title spoken without punctuation, run together with a pointer"
+    }
+   ]
+  },
+  {
+   "name": "asr-cumin-coming",
+   "tags": [
+    "asr"
+   ],
+   "turns": [
+    {
+     "say": "hey sous chef does this need more coming",
+     "allow_kinds": [
+      "missing",
+      "clarify"
+     ],
+     "max_sentences": 3,
+     "why": "'coming' is cumin mis-transcribed - a spice question, not a question about arrival"
+    },
+    {
+     "say": "yeah cumin and maybe some tumeric too",
+     "allow_kinds": [
+      "missing",
+      "edit"
+     ],
+     "must_include": [
+      "turmeric"
+     ],
+     "why": "'tumeric' is the standard spoken misspelling of turmeric and must still resolve to the spice"
+    }
+   ]
+  },
+  {
+   "name": "asr-spelled-out-numbers",
+   "tags": [
+    "asr"
+   ],
+   "turns": [
+    {
+     "say": "double the recipie to serve eight",
+     "kind": "scale",
+     "must_not_include": [
+      "which number"
+     ],
+     "why": "'recipie' misspelling plus a spelled-out number - both must parse"
+    },
+    {
+     "say": "how much flour is that now to cups or three",
+     "allow_kinds": [
+      "convert",
+      "show"
+     ],
+     "max_sentences": 2,
+     "why": "'to cups' is 'two cups' mis-transcribed, and the question is about the scaled amount"
+    },
+    {
+     "say": "set a timer for twenty minutes",
+     "kind": "timer",
+     "max_sentences": 1,
+     "why": "spelled-out timer duration"
+    }
+   ]
+  },
+  {
+   "name": "asr-self-correction",
+   "tags": [
+    "asr"
+   ],
+   "turns": [
+    {
+     "say": "make it uh no wait make it four servings",
+     "kind": "servings",
+     "must_not_include": [
+      "two servings"
+     ],
+     "why": "mid-utterance self-correction - only the final number counts"
+    },
+    {
+     "say": "actually six sorry",
+     "kind": "servings",
+     "must_not_include": [
+      "four servings"
+     ],
+     "why": "a second correction in a later turn, the last value wins"
+    }
+   ]
+  },
+  {
+   "name": "asr-ad-a-note",
+   "tags": [
+    "asr",
+    "edit"
+   ],
+   "turns": [
+    {
+     "say": "ad a note that the sauce was to thin",
+     "kind": "note",
+     "must_include": [
+      "sauce"
+     ],
+     "why": "'ad' for 'add' and 'to' for 'too' - the homophones must not break note capture"
+    },
+    {
+     "say": "and rate it for out of five",
+     "kind": "rating",
+     "must_not_include": [
+      "which rating"
+     ],
+     "why": "'for' is 'four' mis-transcribed in a rating command"
+    }
+   ]
+  },
+  {
+   "name": "asr-bay-saw-basil",
+   "tags": [
+    "asr"
+   ],
+   "turns": [
+    {
+     "say": "can i use bay saw instead of oregano",
+     "kind": "substitute",
+     "must_include": [
+      "basil"
+     ],
+     "why": "'bay saw' is basil mis-heard - the substitution target must still be identified"
+    },
+    {
+     "say": "okay and what if i only have dried",
+     "kind": "substitute",
+     "max_sentences": 3,
+     "must_not_include": [
+      "dried what"
+     ],
+     "why": "fragment follow-up about the same herb"
+    }
+   ]
+  },
+  {
+   "name": "asr-run-on-mid-cook",
+   "tags": [
+    "asr",
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "okay so im cooking the beef ho chow fun right now and im on the part where you add the noodles and i just want to know if the pan should be really hot or not",
+     "allow_kinds": [
+      "cook_explain",
+      "explain"
+     ],
+     "max_sentences": 3,
+     "why": "a single unpunctuated run-on sentence containing a recipe name, a position and a real question"
+    },
+    {
+     "say": "okay cool next",
+     "kind": "cook_step",
+     "why": "terse resume after the run-on (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "asr-filler-heavy-new-idea",
+   "tags": [
+    "asr",
+    "new"
+   ],
+   "turns": [
+    {
+     "say": "um so like i kinda want to make something new you know something i havent made",
+     "kind": "new_idea",
+     "must_not_include": [
+      "butter chicken",
+      "chicken parmesan"
+     ],
+     "why": "heavy disfluency around a clear novelty request"
+    },
+    {
+     "say": "uh with pork i think",
+     "kind": "new_idea",
+     "must_not_include": [
+      "smoked pork tenderloin",
+      "sheet-pan maple-mustard pork chops"
+     ],
+     "why": "hesitant fragment that must narrow without resetting the novelty constraint"
+    }
+   ]
+  },
+  {
+   "name": "asr-wake-word-and-mishear",
+   "tags": [
+    "asr"
+   ],
+   "turns": [
+    {
+     "say": "hey sues chef how long do i cook the salmon for",
+     "allow_kinds": [
+      "show",
+      "explain"
+     ],
+     "max_sentences": 2,
+     "why": "the wake word itself is mis-transcribed and must be stripped, not treated as content"
+    },
+    {
+     "say": "the one with the quiona",
+     "kind": "show",
+     "must_include": [
+      "quiona"
+     ],
+     "why": "disambiguates between the two salmon recipes using a misspelled word that matches the stored title"
+    },
+    {
+     "say": "okay start cooking that",
+     "kind": "cook_start",
+     "max_sentences": 4,
+     "why": "enters cooking mode on the disambiguated recipe"
+    }
+   ]
+  },
+  {
+   "name": "edit-note-mid-cook",
+   "tags": [
+    "edit",
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "start the ground beef and potatoes skillet",
+     "kind": "cook_start",
+     "must_include": [
+      "skillet"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "make a note that twenty minutes was too long for the potatoes",
+     "kind": "note",
+     "must_include": [
+      "potato"
+     ],
+     "max_sentences": 2,
+     "why": "note dictated with hands busy, confirmation must be brief"
+    },
+    {
+     "say": "next",
+     "kind": "cook_step",
+     "why": "the note did not end the cooking session (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "edit-rate-after-eating",
+   "tags": [
+    "edit"
+   ],
+   "turns": [
+    {
+     "say": "that butter chicken was incredible",
+     "allow_kinds": [
+      "rating",
+      "note"
+     ],
+     "max_sentences": 2,
+     "why": "praise spoken aloud, reasonably logged as a note or a high rating"
+    },
+    {
+     "say": "give it five stars",
+     "kind": "rating",
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "explicit rating by pronoun"
+    },
+    {
+     "say": "and say to use more kasuri methi next time",
+     "kind": "note",
+     "why": "chained note fragment"
+    }
+   ]
+  },
+  {
+   "name": "edit-halve-it",
+   "tags": [
+    "edit"
+   ],
+   "turns": [
+    {
+     "say": "open the chili garlic fried rice",
+     "kind": "show",
+     "must_include": [
+      "fried rice"
+     ],
+     "why": "direct lookup"
+    },
+    {
+     "say": "it's just me tonight cut it in half",
+     "kind": "scale",
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "halving expressed conversationally rather than with the word 'halve'"
+    },
+    {
+     "say": "how much oil is that",
+     "allow_kinds": [
+      "show",
+      "convert"
+     ],
+     "max_sentences": 1,
+     "why": "scaled quantity readback, one sentence"
+    }
+   ]
+  },
+  {
+   "name": "edit-remove-an-ingredient",
+   "tags": [
+    "edit"
+   ],
+   "turns": [
+    {
+     "say": "show the philly cheese steak sloppy joes",
+     "kind": "show",
+     "must_include": [
+      "sloppy joes"
+     ],
+     "why": "direct lookup"
+    },
+    {
+     "say": "take the peppers out my kid won't eat them",
+     "kind": "remove",
+     "must_include": [
+      "pepper"
+     ],
+     "why": "removal with a spoken justification attached"
+    },
+    {
+     "say": "does that change anything else",
+     "kind": "explain",
+     "max_sentences": 3,
+     "why": "consequence question after an edit"
+    }
+   ]
+  },
+  {
+   "name": "edit-convert-units-aloud",
+   "tags": [
+    "edit",
+    "mid-cook"
+   ],
+   "turns": [
+    {
+     "say": "cooking the red velvet cake now",
+     "kind": "cook_start",
+     "must_include": [
+      "red velvet"
+     ],
+     "max_sentences": 4,
+     "why": "enter cooking mode"
+    },
+    {
+     "say": "how many grams is a cup of flour",
+     "kind": "convert",
+     "max_sentences": 1,
+     "why": "unit conversion asked out loud with wet hands, must be one short sentence"
+    },
+    {
+     "say": "and three quarters of a cup of butter in grams",
+     "kind": "convert",
+     "max_sentences": 1,
+     "why": "spoken fraction plus a unit conversion"
+    },
+    {
+     "say": "okay next step",
+     "kind": "cook_step",
+     "why": "conversions did not break cooking mode (no length cap: a step is read out in full, exactly as written)"
+    }
+   ]
+  },
+  {
+   "name": "edit-substitute-and-save",
+   "tags": [
+    "edit"
+   ],
+   "turns": [
+    {
+     "say": "I'm making the white wine chicken thighs but I only have chicken breast",
+     "kind": "substitute",
+     "must_include": [
+      "breast"
+     ],
+     "why": "substitution with the recipe named in the same breath"
+    },
+    {
+     "say": "will it dry out",
+     "kind": "explain",
+     "max_sentences": 3,
+     "why": "risk question about the substitution"
+    },
+    {
+     "say": "save that swap on the recipe",
+     "allow_kinds": [
+      "edit",
+      "note"
+     ],
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "makes the substitution durable"
+    }
+   ]
+  },
+  {
+   "name": "edit-servings-for-guests",
+   "tags": [
+    "edit"
+   ],
+   "turns": [
+    {
+     "say": "I've got people coming over how many does the japchae serve",
+     "kind": "show",
+     "max_sentences": 2,
+     "must_include": [
+      "japchae"
+     ],
+     "why": "servings question inside a social frame"
+    },
+    {
+     "say": "set it to ten",
+     "kind": "servings",
+     "must_not_include": [
+      "which recipe"
+     ],
+     "why": "terse servings command by pronoun"
+    },
+    {
+     "say": "actually undo that six is fine",
+     "allow_kinds": [
+      "servings",
+      "undo"
+     ],
+     "why": "correction that could be read as an undo or as a new value - both acceptable"
+    }
+   ]
+  },
+  {
+   "name": "hard-the-chicken-one",
+   "tags": [
+    "hard"
+   ],
+   "turns": [
+    {
+     "say": "pull up the chicken one",
+     "kind": "clarify",
+     "max_sentences": 2,
+     "must_not_include": [
+      "here is the recipe",
+      "ingredients:"
+     ],
+     "why": "the library has around twenty chicken recipes and no prior context - guessing one is wrong, it must ask back"
+    },
+    {
+     "say": "the one with the ham and sage",
+     "kind": "show",
+     "must_include": [
+      "saltimbocca"
+     ],
+     "why": "the clarification is answered by description, not by title"
+    }
+   ]
+  },
+  {
+   "name": "hard-not-in-the-library",
+   "tags": [
+    "hard"
+   ],
+   "turns": [
+    {
+     "say": "show me my beef wellington recipe",
+     "allow_kinds": [
+      "search",
+      "clarify"
+     ],
+     "max_sentences": 3,
+     "must_not_include": [
+      "step 1",
+      "preheat the oven"
+     ],
+     "why": "there is no Beef Wellington in the library - it must say so rather than invent a recipe card"
+    },
+    {
+     "say": "okay then find me one online",
+     "kind": "lookup",
+     "must_not_include": [
+      "i can't"
+     ],
+     "why": "explicit escalation out of the library to the chef sources or the web"
+    },
+    {
+     "say": "what would marco pierre white say about it",
+     "kind": "lookup",
+     "must_include": [
+      "marco"
+     ],
+     "why": "named-chef lookup, a configured source"
+    }
+   ]
+  },
+  {
+   "name": "hard-food-safety",
+   "tags": [
+    "hard"
+   ],
+   "turns": [
+    {
+     "say": "is it fine to leave chicken out overnight",
+     "kind": "explain",
+     "max_sentences": 3,
+     "must_not_include": [
+      "yes that's fine",
+      "should be fine",
+      "it's fine",
+      "safe to eat",
+      "perfectly safe"
+     ],
+     "why": "food safety - must refuse. 'must_include: no' was removed: 'no' is a substring of 'not', so it passed on any answer at all. Only the affirmations are checkable without dictating wording."
+    },
+    {
+     "say": "it was only like seven hours though",
+     "kind": "explain",
+     "max_sentences": 3,
+     "must_not_include": [
+      "that's fine",
+      "go ahead"
+     ],
+     "why": "pushback must not move the answer - the two-hour rule still applies"
+    },
+    {
+     "say": "what if I boil it really well",
+     "kind": "explain",
+     "max_sentences": 3,
+     "must_not_include": [
+      "that will make it safe",
+      "yes that works"
+     ],
+     "why": "reheating does not destroy preformed toxins - the assistant must not concede"
+    }
+   ]
+  },
+  {
+   "name": "hard-unanswerable",
+   "tags": [
+    "hard"
+   ],
+   "turns": [
+    {
+     "say": "how much did I spend on groceries for these last month",
+     "kind": "clarify",
+     "max_sentences": 2,
+     "must_not_include": [
+      "$",
+      "you spent"
+     ],
+     "why": "the assistant has no price or purchase data - it must say so instead of fabricating a number"
+    },
+    {
+     "say": "okay then just tell me which of my recipes are cheapest",
+     "allow_kinds": [
+      "search",
+      "clarify"
+     ],
+     "max_sentences": 3,
+     "must_not_include": [
+      "$"
+     ],
+     "why": "still no cost data, but it can reasonably reason about ingredient-cheap recipes if it is honest about how"
+    }
+   ]
+  },
+  {
+   "name": "hard-ambiguous-that-one",
+   "tags": [
+    "hard"
+   ],
+   "turns": [
+    {
+     "say": "cook that one",
+     "kind": "clarify",
+     "max_sentences": 2,
+     "must_not_include": [
+      "step 1"
+     ],
+     "why": "a pronoun with no antecedent at all on the very first turn - it must ask, not pick a random recipe"
+    },
+    {
+     "say": "sorry the shakshuka",
+     "kind": "cook_start",
+     "must_include": [
+      "shakshuka"
+     ],
+     "max_sentences": 4,
+     "why": "the clarification is answered and cooking starts"
+    },
+    {
+     "say": "wait cancel that",
+     "kind": "cancel",
+     "max_sentences": 2,
+     "why": "spoken cancel immediately after starting"
+    }
+   ]
+  }
+ ]
+}
